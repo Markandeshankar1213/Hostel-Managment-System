@@ -1,0 +1,217 @@
+import React, { useState,useEffect,useContext } from "react";
+import noteContext from '../context/noteContext'
+
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+  useLocation
+} from "react-router-dom";
+import plogo from './static/abh-rocket.jpg';
+import vec2 from './static/vec2.jpg';
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import QrCodeRoundedIcon from '@mui/icons-material/QrCodeRounded';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded';
+import MoveToInboxRoundedIcon from '@mui/icons-material/MoveToInboxRounded';
+import CrisisAlertRoundedIcon from '@mui/icons-material/CrisisAlertRounded';
+import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded';
+import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded';
+import { height } from "@mui/system";
+import axios from 'axios'
+
+let number=1;
+export const HandleClick = (event, param) => {
+
+  let ele=document.getElementById('sideid')
+  if(number)
+ { number=0;
+
+ele.classList.add('collapsi')
+ele.classList.add('kaguya')
+}
+  else{ number =1;
+    ele.classList.remove('collapsi')
+    ele.classList.remove('kaguya')
+  }
+  console.log(number)
+ 
+};
+
+
+
+
+export const Adminsidebar = () => {
+  const location = useLocation();
+  const p = location.pathname;
+  const isact = p === '/adminpasses' ? 2 : p === '/adminfeedback' ? 3 : p === '/admincomplains' ? 4 : p === '/adminattendance' ? 5 : p === '/adminannouncements' ? 6 : p === '/adminmess' ? 7 : 1;
+  const setact = () => {};
+  const { state, dispatch } = useContext(noteContext);
+
+  const navigate = useNavigate();
+  const logout=async ()=>{
+    localStorage.clear()
+    dispatch({ type: 'UPDATE_AVALUE', payload: false });
+    navigate("/signin")
+ 
+  }
+
+ 
+
+  
+  return (
+   <>
+  
+
+   {/* <button className="colbtn" onClick={event => handleClick(event,`${parseInt(number)}` )}>col</button> */}
+
+  
+      <div id="sideid" className={`bckol ${state.adminsidebar ? '' : 'displaynone'}`}>
+        <div className="h-19.5" style={{ flexShrink: 0, width: '100%' }}>
+          <i
+            className="absolute top-0 right-0 p-4 opacity-50 cursor-pointer fas fa-times text-slate-400 xl:hidden"
+            sidenav-close=""
+            aria-hidden="true"
+          ></i>
+          <Link 
+            className="block px-8 py-6 m-0 text-sm whitespace-nowrap text-slate-700"
+            to='#'
+          >
+            <img
+              src={plogo}
+              style={{ width: 34, height: 34, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
+              alt="ABH Logo"
+            />
+            <span className="ml-1 font-semibold transition-all duration-200 ease-nav-brand">
+             Admin Dashboard
+             
+            </span>
+          </Link>
+        </div>
+        <hr className="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-black/40 to-transparent" />
+        <div className="sidebar-nav-wrap">
+          <ul id="udlist">
+            <li className="mt-0.5 w-full">
+              <Link onClick={() => setact(1)}
+                className={`py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 font-semibold text-slate-700 transition-colors ${isact===1 && "shadow-soft-xl rounded-lg bg-white"}`}
+                to="/adminhome"
+              >
+                <div className={`shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5  ${isact===1 && "bluegrad"}` }>
+              
+                <HomeRoundedIcon className={`${isact===1?'whitess':'blackss'}`}/>
+
+                </div>
+                <span className="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">
+                  Home
+                </span>
+              </Link>
+            </li>
+            <li className="mt-0.5 w-full" id="leavepassli">
+              <Link onClick={() => setact(2)}
+                className={`py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 font-semibold text-slate-700 transition-colors ${isact===2 && "shadow-soft-xl rounded-lg bg-white"}`}
+                to="/adminpasses"
+              >
+                <div className={`shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5  ${isact===2 && "bluegrad"}` }>
+                <QrCodeRoundedIcon className={`${isact===2?'whitess':'blackss'}`}/>
+                </div>
+                <span className="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">
+                  Leave Pass
+                </span>
+              </Link>
+            </li>
+           
+            <li className="mt-0.5 w-full" id="complainsli">
+              <Link onClick={() => setact(4)}
+                className={`py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 font-semibold text-slate-700 transition-colors ${isact===4 && "shadow-soft-xl rounded-lg bg-white"}`}
+                to="/admincomplains"
+              >
+                <div className={`shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5  ${isact===4 && "bluegrad"}` }>
+                <CrisisAlertRoundedIcon className={`${isact===4?'whitess':'blackss'}`}/>
+                </div>
+                <span className="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">
+                  Complains
+                </span>
+              </Link>
+            </li>
+            <li className="mt-0.5 w-full" id="attendanceli">
+              <Link onClick={() => setact(5)}
+                className={`py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 font-semibold text-slate-700 transition-colors ${isact===5 && "shadow-soft-xl rounded-lg bg-white"}`}
+                to="/adminattendance"
+              >
+                <div className={`shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5  ${isact===5 && "bluegrad"}` }>
+                <MoveToInboxRoundedIcon className={`${isact===5?'whitess':'blackss'}`}/>
+                </div>
+                <span className="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">
+                  Attendance
+                </span>
+              </Link>
+            </li>
+            <li className="mt-0.5 w-full" id="feedbackli">
+              <Link onClick={() => setact(3)}
+                className={`py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 font-semibold text-slate-700 transition-colors ${isact===3 && "shadow-soft-xl rounded-lg bg-white"}`}
+                to="/adminfeedback"
+              >
+                <div className={`shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5  ${isact===3 && "bluegrad"}` }>
+                <CalendarMonthIcon className={`${isact===3?'whitess':'blackss'}`}/>
+                </div>
+                <span className="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">
+                  Feedback
+                </span>
+              </Link>
+            </li>
+            <li className="mt-0.5 w-full" id="announcementsli">
+              <Link onClick={() => setact(6)}
+                className={`py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 font-semibold text-slate-700 transition-colors ${isact===6 && "shadow-soft-xl rounded-lg bg-white"}`}
+                to="/adminannouncements"
+              >
+                <div className={`shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5  ${isact===6 && "bluegrad"}` }>
+                <CampaignRoundedIcon className={`${isact===6?'whitess':'blackss'}`}/>
+                </div>
+                <span className="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">
+                  Announcements
+                </span>
+              </Link>
+            </li>
+            <li className="mt-0.5 w-full" id="messli">
+              <Link onClick={() => setact(7)}
+                className={`py-2.7 text-sm ease-nav-brand my-0 mx-4 flex items-center whitespace-nowrap px-4 font-semibold text-slate-700 transition-colors ${isact===7 && "shadow-soft-xl rounded-lg bg-white"}`}
+                to="/adminmess"
+              >
+                <div className={`shadow-soft-2xl mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white bg-center stroke-0 text-center xl:p-2.5  ${isact===7 && "bluegrad"}` }>
+                <RestaurantRoundedIcon className={`${isact===7?'whitess':'blackss'}`}/>
+                </div>
+                <span className="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">
+                  Mess Bills
+                </span>
+              </Link>
+            </li>
+            {/* <li>
+              <Link to="/about">about</Link>
+            </li> */}
+            
+          </ul>
+        </div>
+        <div className="sidebar-footer">
+          <div sidenav-card="" style={{ padding: '14px', color: '#fff', textAlign: 'left' }}>
+            <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>Admin Panel</div>
+            <div style={{ fontSize: '0.76rem', color: '#cbd5e1', marginTop: 2 }}>Hostel Management</div>
+          </div>
+
+          <button
+            type="button"
+            className="inline-block w-full px-6 py-3 my-4 font-bold text-center uppercase align-middle transition-all ease-in rounded-lg select-none"
+            style={{ marginBottom: 0, marginTop: 12 }}
+            onClick={logout}
+          >
+            Sign Out
+          </button>
+        </div>
+    </div>
+
+
+    
+    </>
+  );
+};
