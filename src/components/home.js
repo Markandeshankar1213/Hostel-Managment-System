@@ -30,7 +30,7 @@ export const Home = () => {
 
   const getMessBill = async () => {
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/m/mybill`, {
+      const response = await fetch(`${state.apiBase}/api/m/mybill`, {
         method: 'get',
         headers: {
           'Content-Type': 'application/json',
@@ -53,7 +53,7 @@ export const Home = () => {
 
   const getAnnouncements = async () => {
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/an/all`);
+      const response = await fetch(`${state.apiBase}/api/an/all`);
       const json = await response.json();
       if (json.response && Array.isArray(json.announcements)) {
         setAnnouncements(json.announcements);
@@ -89,7 +89,7 @@ export const Home = () => {
 
 const getuserdata = async () => {
   try {
-    const response = await fetch(`http://${state.backend}:${state.port}/api/auth/getuser`, {
+    const response = await fetch(`${state.apiBase}/api/auth/getuser`, {
       method: 'get',
       headers: {
         'Content-Type': 'application/json',
@@ -108,7 +108,7 @@ const getuserdata = async () => {
       dispatch({ type: 'UPDATE_MOBILE', payload: json.user.mobile });
       dispatch({ type: 'UPDATE_room', payload: json.room_no });
       if (json.user.photo_url) {
-        dispatch({ type: 'UPDATE_photo_url', payload: `http://${state.backend}:${state.port}/api/a/newupload/${json.user.photo_url}` });
+        dispatch({ type: 'UPDATE_photo_url', payload: `${state.apiBase}/api/a/newupload/${json.user.photo_url}` });
       }
       NODisableli();
     } else {
@@ -126,7 +126,7 @@ const getuserdata = async () => {
 }
 const getroomnumbers = async () => {
   try {
-    const response = await fetch(`http://${state.backend}:${state.port}/api/b/roomnumbers`, {
+    const response = await fetch(`${state.apiBase}/api/b/roomnumbers`, {
       method: 'get',
       headers: {
         'Content-Type': 'application/json',
@@ -163,7 +163,7 @@ const handle = async (e) => {
   }
   const roomno = parseInt(sroom, 10);
   try {
-    const response = await fetch(`http://${state.backend}:${state.port}/api/b/bookroom`, {
+    const response = await fetch(`${state.apiBase}/api/b/bookroom`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

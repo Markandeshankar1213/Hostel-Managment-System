@@ -26,7 +26,7 @@ export const Adminannouncements = () => {
   const fetchAnnouncements = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/an/all`);
+      const response = await fetch(`${state.apiBase}/api/an/all`);
       const json = await response.json();
       if (json.response && Array.isArray(json.announcements)) {
         setAnnouncements(json.announcements);
@@ -54,7 +54,7 @@ export const Adminannouncements = () => {
     setStatusMsg({ type: '', text: '' });
     setSubmitting(true);
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/an/new`, {
+      const response = await fetch(`${state.apiBase}/api/an/new`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -82,7 +82,7 @@ export const Adminannouncements = () => {
   const handleDelete = async (id) => {
     setStatusMsg({ type: '', text: '' });
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/an/${id}`, {
+      const response = await fetch(`${state.apiBase}/api/an/${id}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',

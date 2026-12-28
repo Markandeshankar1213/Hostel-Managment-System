@@ -1,11 +1,22 @@
 import { useReducer } from "react";
 import noteContext from "./noteContext";
 
+const rawApiUrl = (process.env.REACT_APP_API_URL || "").trim().replace(/\/+$/, "");
+
 const defaultHost =
     process.env.REACT_APP_BACKEND_HOST ||
     (typeof window !== "undefined" && window.location.hostname
         ? window.location.hostname
         : "localhost");
+
+const defaultPort = process.env.REACT_APP_BACKEND_PORT || "5000";
+
+const defaultProtocol =
+    typeof window !== "undefined" && window.location.protocol === "https:"
+        ? "https:"
+        : "http:";
+
+const apiBase = rawApiUrl || `${defaultProtocol}//${defaultHost}:${defaultPort}`;
 
 const initialState = {
     value: false,
@@ -16,7 +27,8 @@ const initialState = {
     user_email:"user@example.com",
     user_photo_url:"vec2.jpg",
     backend: defaultHost,
-    port: process.env.REACT_APP_BACKEND_PORT || "5000"
+    port: defaultPort,
+    apiBase
     
   };
   function reducer(state, action) {

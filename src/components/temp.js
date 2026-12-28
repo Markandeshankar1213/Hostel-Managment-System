@@ -35,7 +35,7 @@ export const Temp = () => {
       const title = document.getElementById('email').value;
       const message = document.getElementById('message').value;
       try {
-        const response = await fetch(`http://${state.backend}:${state.port}/api/f/feedback`, {
+        const response = await fetch(`${state.apiBase}/api/f/feedback`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

@@ -18,7 +18,7 @@ export const Adminmess = () => {
   const fetchBills = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/m/all`, {
+      const response = await fetch(`${state.apiBase}/api/m/all`, {
         headers: {
           'Content-Type': 'application/json',
           'auth-token': localStorage.getItem('admintoken'),
@@ -68,7 +68,7 @@ export const Adminmess = () => {
     setSaving(true);
     setStatusMsg({ type: '', text: '' });
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/m/update`, {
+      const response = await fetch(`${state.apiBase}/api/m/update`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

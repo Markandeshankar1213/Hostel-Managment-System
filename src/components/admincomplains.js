@@ -13,7 +13,7 @@ export const Admincomplains = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/ad/allcomplains`, {
+      const response = await fetch(`${state.apiBase}/api/ad/allcomplains`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

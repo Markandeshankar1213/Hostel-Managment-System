@@ -71,7 +71,7 @@ export const Vichla = () => {
   const gethistory = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/g/gatetoken`, {
+      const response = await fetch(`${state.apiBase}/api/g/gatetoken`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -154,7 +154,7 @@ export const Vichla = () => {
     setAlertMsg({ type: '', text: '' });
     setExpDate(getTodayInputDate());
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/g/fetchlasttoken`, {
+      const response = await fetch(`${state.apiBase}/api/g/fetchlasttoken`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -196,7 +196,7 @@ export const Vichla = () => {
     setSubmitting(true);
     try {
       const expectedISO = new Date(`${expDate}T${expTime}`).toISOString();
-      const response = await fetch(`http://${state.backend}:${state.port}/api/g/gatetoken`, {
+      const response = await fetch(`${state.apiBase}/api/g/gatetoken`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

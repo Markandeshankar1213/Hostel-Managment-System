@@ -42,7 +42,7 @@ export const Adminpasses = () => {
   const gethistory = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/ad/getallpasses`, {
+      const response = await fetch(`${state.apiBase}/api/ad/getallpasses`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -103,7 +103,7 @@ export const Adminpasses = () => {
     setBusyId(cleanId);
     setStatusMsg({ type: '', text: '' });
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}${endpoint}`, {
+      const response = await fetch(`${state.apiBase}${endpoint}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

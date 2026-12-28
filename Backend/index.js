@@ -8,7 +8,12 @@ const app = express()
 var cors = require('cors');
 const cookieParser = require("cookie-parser");
 const { PORT, CORS_ORIGIN } = require('./config');
-app.use(cors({ origin: CORS_ORIGIN, credentials: true }));
+app.set('trust proxy', 1);
+const corsOrigin =
+  typeof CORS_ORIGIN === 'string' && CORS_ORIGIN.includes(',')
+    ? CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean)
+    : CORS_ORIGIN;
+app.use(cors({ origin: corsOrigin, credentials: true }));
 app.use(cookieParser());
 app.use(bodyParser.json());
 const port = PORT;

@@ -13,7 +13,7 @@ export const Adminfeedback = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/f/feedback`, {
+      const response = await fetch(`${state.apiBase}/api/f/feedback`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

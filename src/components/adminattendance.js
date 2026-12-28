@@ -15,7 +15,7 @@ export const Adminattendance = () => {
     setError('');
     try {
       const qs = dateValue ? `?date=${encodeURIComponent(dateValue)}` : '';
-      const response = await fetch(`http://${state.backend}:${state.port}/api/ad/allattendance${qs}`, {
+      const response = await fetch(`${state.apiBase}/api/ad/allattendance${qs}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

@@ -30,7 +30,7 @@ export const Signup = () => {
     setalertdisplay('displaynone');
     setLoading(true);
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/auth/createuser`, {
+      const response = await fetch(`${state.apiBase}/api/auth/createuser`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

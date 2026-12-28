@@ -40,7 +40,7 @@ dispatch({ type: 'UPDATE_AVALUE', payload: true });
 
  const getStats = async () => {
   try {
-    const response = await fetch(`http://${state.backend}:${state.port}/api/ad/stats`, {
+    const response = await fetch(`${state.apiBase}/api/ad/stats`, {
       method: 'get',
       headers: {
         'Content-Type': 'application/json',
@@ -58,7 +58,7 @@ dispatch({ type: 'UPDATE_AVALUE', payload: true });
 
 
  const getalldata=async (e)=>{
-  const response=await fetch(`http://${state.backend}:${state.port}/api/ad/getallusers`,{
+  const response=await fetch(`${state.apiBase}/api/ad/getallusers`,{
       method:'get',
       headers:{
           'Content-Type':'application/json',

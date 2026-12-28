@@ -49,7 +49,7 @@ export const Attendance = () => {
 
    const getAttendance=async()=>{
     try {
-      const response=await fetch(`http://${state.backend}:${state.port}/api/a/attend`,{
+      const response=await fetch(`${state.apiBase}/api/a/attend`,{
         method:'get',
         headers:{
             'Content-Type':'application/json',
@@ -190,7 +190,7 @@ const myFile = new File([jpegBlob], 'myFile.jpg', {
     formData.append('longitude', longitude)
     formData.append('latitude', latitude)
     
-    axios.post(`http://${state.backend}:${state.port}/api/a/attend`, formData, {headers: {
+    axios.post(`${state.apiBase}/api/a/attend`, formData, {headers: {
       'auth-token': localStorage.getItem('token')
       }})
     .then(res => {

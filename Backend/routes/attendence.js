@@ -13,7 +13,8 @@ const Grid = require("gridfs-stream");
 const mongoose = require("mongoose");
 const connection = require("../db");
 const axios = require('axios');
-const { PORT, PYTHON_SERVICE_URL, ENABLE_GEOFENCE } = require('../config');
+const { PYTHON_SERVICE_URL, PUBLIC_BACKEND_URL, ENABLE_GEOFENCE } = require('../config');
+const getPublicBaseUrl = (req) => PUBLIC_BACKEND_URL || `${req.protocol}://${req.get('host')}`;
 
 // route 1 : to mark the attendance 
 router.post('/attend', fetchuser, attendance_upload.single("file"),async (req,res)=>{
@@ -97,8 +98,9 @@ router.post('/attend', fetchuser, attendance_upload.single("file"),async (req,re
         return res.status(400).json({ result: false, message: "Please upload a profile photo first.", response: false });
       }
 
-      const temp_photourl = `http://localhost:${PORT}/api/a/newupload/${rfile}`;
-      const user_photourl = `http://localhost:${PORT}/api/a/newupload/${usera.photo_url}`;
+      const baseUrl = getPublicBaseUrl(req);
+      const temp_photourl = `${baseUrl}/api/a/newupload/${rfile}`;
+      const user_photourl = `${baseUrl}/api/a/newupload/${usera.photo_url}`;
 
       const options = {
         url: `${PYTHON_SERVICE_URL}/check`,
@@ -207,7 +209,7 @@ router.post("/newupload", fetchuser, upload.single("file"), async (req, res) => 
       }
 
       await User.updateOne({ _id: user_data._id }, { $set: { photo_url: req.file.filename } });
-      const imgUrl = `http://localhost:${PORT}/api/a/newupload/${req.file.filename}`;
+      const imgUrl = `${getPublicBaseUrl(req)}/api/a/newupload/${req.file.filename}`;
       return res.status(200).json({ message: "Photo uploaded Successfully", url: imgUrl, response: true });
     } catch (error) {
       console.log(error);

@@ -33,7 +33,7 @@ export const Signin = () => {
     setalertdisplay('displaynone');
     setLoading(true);
     try {
-      const response = await fetch(`http://${state.backend}:${state.port}/api/auth/login`, {
+      const response = await fetch(`${state.apiBase}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email_input, password: password_input })
