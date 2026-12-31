@@ -4,9 +4,14 @@ const Room = require('../../models/room')
 const bcrypt = require('bcrypt');
 var jwt = require('jsonwebtoken');
 const {body,validationResult} = require('express-validator') //this is for the validation
-const { ADMIN_JWT_SECRET: JWT_SECRET, JWT_EXPIRES_IN } = require('../../config');
+const { ADMIN_JWT_SECRET: JWT_SECRET, JWT_EXPIRES_IN, PUBLIC_BACKEND_URL } = require('../../config');
+const mongoose = require('mongoose');
+const Grid = require('gridfs-stream');
+const upload = require('../../middleware/upload');
 const router = express.Router()
 const fetchadmin = require('../../middleware/fetchadmin')
+
+const getPublicBaseUrl = (req) => PUBLIC_BACKEND_URL || `${req.protocol}://${req.get('host')}`;
 
 //Route : 1 create a user using : post  '/api/auth/createuser' does not require auth
 router.post('/newadmin',[
@@ -109,14 +114,50 @@ router.get('/getadmin', fetchadmin,  async (req, res) => {
     try {
       let userId = req.user;
       const user = await Admin.findById(userId).select("-password")
-     
-      
       res.json({user,response:true})
     } catch (error) {
       console.error(error.message);
       res.status(500).json({error:"Internal Server Error",response:false});
     }
   })
+
+// Route 4: Upload/update admin profile photo (GridFS 'photos' bucket)
+router.post('/uploadphoto', fetchadmin, (req, res) => {
+  upload.single('file')(req, res, async (uploadErr) => {
+    if (uploadErr) {
+      return res.status(400).json({ message: uploadErr.message || 'Invalid image file.', response: false });
+    }
+    if (!req.file) {
+      return res.status(400).json({ message: 'Please select an image file.', response: false });
+    }
+    try {
+      const admin = await Admin.findById(req.user);
+      if (!admin) {
+        return res.status(404).json({ message: 'Admin not found.', response: false });
+      }
+      if (admin.photo_url && mongoose.connection.db) {
+        const gfs = Grid(mongoose.connection.db, mongoose.mongo);
+        gfs.collection('photos');
+        const oldFile = await gfs.files.findOne({ filename: admin.photo_url });
+        if (oldFile) {
+          await gfs.db.collection('photos.chunks').deleteMany({ files_id: oldFile._id });
+          await gfs.files.deleteOne({ _id: oldFile._id });
+        }
+      }
+      await Admin.updateOne({ _id: admin._id }, { $set: { photo_url: req.file.filename } });
+      const imgUrl = `${getPublicBaseUrl(req)}/api/a/newupload/${req.file.filename}`;
+      return res.status(200).json({
+        message: 'Profile photo updated successfully!',
+        url: imgUrl,
+        photo_url: req.file.filename,
+        response: true,
+      });
+    } catch (error) {
+      console.error(error.message);
+      return res.status(500).json({ message: 'Server error while saving photo.', response: false });
+    }
+  });
+});
 
 
 module.exports=router

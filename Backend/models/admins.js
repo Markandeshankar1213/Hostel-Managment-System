@@ -22,6 +22,9 @@ const AdminSchema = new Schema({
     type:String,
     required:true
   }
+  ,photo_url:{
+    type:String
+  }
 });
 mongoose.pluralize(null);
 module.exports = mongoose.models.Admins || mongoose.model('Admins', AdminSchema);

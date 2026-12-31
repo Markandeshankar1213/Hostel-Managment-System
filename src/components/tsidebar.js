@@ -66,7 +66,49 @@ export const Tsidebar = () => {
   const activeRoute = location.pathname;
   const isact = activeRoute === '/vichla' ? 2 : activeRoute === '/temp' ? 3 : activeRoute === '/complains' ? 4 : activeRoute === '/attendance' ? 5 : 1;
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const { state, dispatch } = useContext(noteContext);
+
+  const handleGalleryUpload = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const alertEl = document.getElementById('profilealert');
+    if (file.size > 5 * 1024 * 1024) {
+      if (alertEl) {
+        alertEl.textContent = 'Please select an image smaller than 5 MB.';
+        alertEl.style.display = 'block';
+      }
+      e.target.value = '';
+      return;
+    }
+    const formData = new FormData();
+    formData.append('file', file);
+    setUploadingPhoto(true);
+    if (alertEl) {
+      alertEl.textContent = 'Uploading profile photo...';
+      alertEl.style.display = 'block';
+    }
+    try {
+      const res = await axios.post(`${state.apiBase}/api/a/newupload`, formData, {
+        headers: { 'auth-token': localStorage.getItem('token') }
+      });
+      if (alertEl) {
+        alertEl.textContent = res.data.message || 'Profile photo updated!';
+        alertEl.style.display = 'block';
+      }
+      if (res.data.response && res.data.url) {
+        dispatch({ type: 'UPDATE_photo_url', payload: res.data.url });
+      }
+    } catch (err) {
+      if (alertEl) {
+        alertEl.textContent = err?.response?.data?.message || 'Photo upload failed. Please try PNG, JPG, or WebP.';
+        alertEl.style.display = 'block';
+      }
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -411,6 +453,11 @@ axios.post(`${state.apiBase}/api/a/newupload`, formData, {headers: {
          <div className="leftp">
          <div className="profile-card">
   <div className="profile-card-header">
+    <img
+      src={state.user_photo_url && state.user_photo_url.startsWith('http') ? state.user_photo_url : vec2}
+      alt="Student avatar"
+      style={{ width: 84, height: 84, borderRadius: '50%', objectFit: 'cover', border: '3px solid rgba(255,255,255,0.45)', marginBottom: 12, background: 'rgba(255,255,255,0.12)' }}
+    />
     <h2 className="profile-card-title">{state.user_name}</h2>
     <span className="profile-card-email">{state.user_email}</span>
   </div>
@@ -447,6 +494,39 @@ axios.post(`${state.apiBase}/api/a/newupload`, formData, {headers: {
 <div className="loader" id='sloader2'></div>
             </button>
                 <button id='stopcv2' className='btn btn-danger' onClick={stopcvfunc2}>Capture</button>
+                </div>
+                <label
+                  htmlFor="student-gallery-upload"
+                  style={{
+                    marginTop: 12,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    padding: '9px 18px',
+                    borderRadius: 10,
+                    background: '#0f766e',
+                    color: '#ffffff',
+                    fontWeight: 600,
+                    fontSize: '0.86rem',
+                    cursor: uploadingPhoto ? 'not-allowed' : 'pointer',
+                    opacity: uploadingPhoto ? 0.7 : 1,
+                    width: '100%',
+                    maxWidth: 300,
+                  }}
+                >
+                  {uploadingPhoto ? 'Uploading...' : 'Upload from Gallery'}
+                </label>
+                <input
+                  id="student-gallery-upload"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  disabled={uploadingPhoto}
+                  onChange={handleGalleryUpload}
+                  style={{ display: 'none' }}
+                />
+                <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: 6 }}>
+                  PNG, JPG, or WebP · Max 5 MB
                 </div>
                 <canvas id="canvas2" width="300px" height="300px" ></canvas>
          </div>

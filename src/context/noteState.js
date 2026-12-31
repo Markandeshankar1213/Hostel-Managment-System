@@ -26,6 +26,10 @@ const initialState = {
     user_mobile:"9876543210",
     user_email:"user@example.com",
     user_photo_url:"vec2.jpg",
+    admin_name:"Hostel Admin",
+    admin_email:"",
+    admin_role:"admin",
+    admin_photo_url:"vec2.jpg",
     backend: defaultHost,
     port: defaultPort,
     apiBase
@@ -47,6 +51,14 @@ const initialState = {
         return { ...state, user_room: action.payload };
       case 'UPDATE_photo_url':
         return { ...state, user_photo_url: action.payload };
+      case 'UPDATE_ADMIN_PROFILE':
+        return {
+          ...state,
+          admin_name: action.payload.name ?? state.admin_name,
+          admin_email: action.payload.email ?? state.admin_email,
+          admin_role: action.payload.role ?? state.admin_role,
+          admin_photo_url: action.payload.photo_url ?? state.admin_photo_url,
+        };
       
       default:
         return state;
