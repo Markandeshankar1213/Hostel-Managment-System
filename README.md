@@ -1,44 +1,68 @@
 # Amarkantak Boys Hostel Management System (ABH)
 
 <p align="center">
-  <img src="./src/components/static/abh-rocket.jpg" alt="Amarkantak Boys Hostel Logo" width="180" />
+  <img src="./src/components/static/abh-rocket.jpg" alt="Amarkantak Boys Hostel Logo" width="160" style="border-radius: 24px;" />
 </p>
 
 <p align="center">
-  A full-stack hostel management platform built for <strong>Amarkantak Boys Hostel (ABH)</strong> featuring a modern React web app (installable as a mobile PWA), a Node.js/Express + MongoDB backend, and a Python Flask AI face verification & anti-spoofing microservice.
+  A full-stack, mobile-ready hostel management platform for <strong>Amarkantak Boys Hostel (ABH)</strong> — Chhattisgarh Institute of Technology. Designed with a <strong>Campus Executive (Oxford Slate &amp; Deep Teal)</strong> UI, installable as a Progressive Web App (PWA), backed by Node.js/Express + MongoDB Atlas (GridFS), and paired with a Python Flask AI face verification &amp; anti-spoofing microservice.
 </p>
+
+<p align="center">
+  <a href="https://hostel-managment-system-pink.vercel.app"><strong>Live Web App (Vercel)</strong></a> ·
+  <a href="https://hostel-managment-system-61pp.onrender.com"><strong>Backend API (Render)</strong></a> ·
+  <a href="https://github.com/Markandeshankar1213/Hostel-Managment-System"><strong>GitHub Repo</strong></a>
+</p>
+
+---
+
+## Live Deployment Architecture
+
+| Layer | Platform | URL / Notes |
+| --- | --- | --- |
+| **Frontend (React PWA)** | Vercel | `https://hostel-managment-system-pink.vercel.app` |
+| **Backend (Node/Express)** | Render (`Node 20 LTS`) | `https://hostel-managment-system-61pp.onrender.com` |
+| **Database & Photo Storage** | MongoDB Atlas (M0 + GridFS) | `app` database, `photos` bucket for Student & Admin avatars |
+| **AI Face Service** *(Optional)* | Local / Docker (Hugging Face Spaces) | Flask microservice (`Python/python.py`, dynamic `$PORT`, default `8085`) |
+
+> **Note:** Render free tier sleeps after 15 minutes of inactivity, so the first API request can take ~30–50 seconds to wake up. (Tip: use a free [UptimeRobot](https://uptimerobot.com) HTTP ping every 10 minutes to keep it warm.)
 
 ---
 
 ## Key Features
 
+### Unified Authentication Experience
+- Single login page (`/signin`) automatically detects **Admin** vs **Student** accounts and redirects to `/adminhome` or `/home`.
+- **Smoked-glass card UI** over an animated Ken Burns campus background, top-left floating `ABH` glass brand pill with glossy shimmer sweep, password show/hide toggle, and smoothly fading bottom tagline pill.
+- Auth pages omit the install banner and legacy third-party scripts for clean browser trust and security hygiene.
+
 ### Student Portal
-- **Unified Sign-In & Registration:** Single login page (`/signin`) automatically routes students to the student dashboard and admins to the admin dashboard based on account role.
-- **Room Booking & Overview:** Interactive room availability grid with real-time booking and room allotment status.
-- **Live Mess Bill Card:** Real-time mess bill balance, total/used/remaining amounts, status, active date, and usage progress bar synced with admin updates.
-- **Live Hostel Announcements:** Notice board on the dashboard displaying the latest announcements posted by the hostel administration.
-- **QR-Based Gate Pass System:** Students can apply for leave passes, view active pass status (`Expected Return`, `Out Time`, `In Time`, `Status`), and download a shareable PNG gate pass with an embedded QR code.
-- **AI Face Attendance & Interactive Calendar:**
-  - Selfie-based attendance verified against the student's registered photo using `face_recognition` + **MiniFASNet anti-spoofing** (optional geofence check via `ENABLE_GEOFENCE`).
-  - Checks whether the student is currently on an approved leave pass before marking attendance.
-  - Pure React **monthly Attendance Calendar** (IST `Asia/Kolkata`) with Present/Absent/Rate summary, month navigation, Today shortcut, and click-to-inspect timestamps.
-- **Complaints & Feedback:** Submit, edit, track, and delete hostel complaints, plus submit hostel/mess feedback.
+- **Executive Dashboard (`/home`):** Personalized time-of-day greeting, IST date, live room allotment status badge, and quick-action pills (*Apply Gate Pass*, *Mark Attendance*, *Report Issue*, *Share Feedback*).
+- **Room Booking & Overview:** Interactive 90-room grid with availability legend (`Available`, `Selected`, `Booked`) and instant booking confirmation.
+- **Mess Account Ledger:** Live dining card with header overlay, utilization progress bar, and INR breakdown (`Last`, `Used`, `Left`, `Total`) synced directly with admin updates.
+- **Live Hostel Notices:** Real-time announcements posted by the warden with category badges (`Urgent`, `Mess`, `Event`, `Maintenance`, `General`).
+- **QR-Based Gate Pass (`/vichla`):** Apply for leave, view active pass status, download a PNG gate pass with embedded QR code, and track Out / In timings.
+- **AI Face Attendance & Calendar (`/attendance`):** Selfie verification with **MiniFASNet anti-spoofing** (optional geofence via `ENABLE_GEOFENCE`), leave-pass check, and a pure React monthly **Attendance Calendar** (IST `Asia/Kolkata`) with Present/Absent/Rate summary and clickable timestamps.
+- **Profile Photo Upload:** Upload/update student profile picture via **live camera capture OR gallery file picker** (`PNG`, `JPG`, `WebP`, max `5 MB`), stored permanently in MongoDB GridFS.
+- **Complaints & Feedback:** Create, edit, track, and delete complaints (`/complains`), and submit resident feedback (`/temp`).
 
-### Admin Dashboard
-- **Live KPI Overview:** Summary stats from MongoDB (`/api/ad/stats`) and a clean room allotment table.
-- **Gate Pass Management (`/adminpasses`):**
-  - Live camera QR scanner powered by `html5-qrcode` with scan locking.
-  - Manual Token ID entry to record **Out Time** and **In Time**.
-  - One-click row actions (`Mark Out` / `Mark In`) with validation preventing duplicate punches or In-before-Out entries.
-- **Announcements Manager (`/adminannouncements`):** Create and delete live notices pushed straight to student dashboards.
-- **Mess Bill Manager (`/adminmess`):** View KPIs and inline-edit student mess bills and statuses.
-- **Attendance Records (`/adminattendance`):** Inspect attendance logs with date filtering.
-- **Complaints & Feedback Monitoring:** Review student complaints (`/admincomplains`) and feedback (`/adminfeedback`).
+### Admin Portal (Warden Console)
+Consistent executive header (`exec-topbar`), live status pills, initials avatars, `tabular-nums`, IST formatting, and responsive `2×2` KPI grids across **all 7 admin pages**:
+- **Warden Command Center (`/adminhome`):** Live KPIs (Rooms Left, Attendance, Gate Passes, Pending Complaints) + searchable **Room Allotment Directory**.
+- **Gate Pass Control (`/adminpasses`):** Live camera QR scanner (`html5-qrcode`) with scan lock, manual Token ID Out/In card, clickable **`Copy ID`** pills, search bar, and one-click row `Mark Out` / `Mark In` actions.
+- **Complaints Desk (`/admincomplains`):** Newest-first pending complaints with search filter and dynamic status badges.
+- **Attendance Logs (`/adminattendance`):** IST date & time records, date filter, and clickable **`View Map`** links for GPS coordinates.
+- **Mess Billing Manager (`/adminmess`):** Summary KPIs, search filter, inline edit/save for `Last`, `Used`, `Total`, and `Status`.
+- **Hostel Announcements (`/adminannouncements`):** Publish categorized notices live to all student dashboards, with delete confirmation.
+- **Resident Feedback (`/adminfeedback`):** Clean review table of student suggestions.
+- **Admin Profile Modal & Photo Upload:** View warden profile details and upload/replace profile picture (`POST /api/admin_auth/uploadphoto`, stored in MongoDB GridFS).
 
-### Installable Mobile App (PWA)
-- Configured with `manifest.json`, mobile/iOS meta tags, and a production service worker (`public/sw.js` that bypasses `/api/` calls).
-- Includes an **Install App Banner** (Android `beforeinstallprompt` + iOS Safari instructions) and a responsive **Mobile Bottom Navigation** bar (`<= 1000px`) for Home, Pass, Issues, Attend, and Feedback.
-- Automatically derives the backend host from `window.location.hostname` so students on the same Wi-Fi LAN can test from their phones.
+### Mobile-First & Installable PWA
+- Slim fixed **Mobile Topbar** with hamburger drawer toggle, dark tappable backdrop, and auto-close on navigation for **both** Student and Admin portals.
+- **5-tab Mobile Bottom Navigation Bar** on both portals:
+  - Student: `Home` · `Pass` · `Issues` · `Attend` · `Feedback`
+  - Admin: `Home` · `Passes` · `Issues` · `Mess` · `Notices`
+- Centered single-column cards, `2×2` Mess & KPI grids, touch-scrollable tables, `16px` input font size (prevents iOS auto-zoom), and Service Worker (`public/sw.js`, cache `abh-hostel-v3`).
 
 ---
 
@@ -47,8 +71,8 @@
 | Layer | Technologies |
 | --- | --- |
 | **Frontend** | React 18, React Router v6, Tailwind CSS, Bootstrap 5, Material UI, Flowbite, `html5-qrcode`, `qrcode`, `html2canvas`, Axios |
-| **Backend** | Node.js, Express.js, MongoDB, Mongoose, GridFS (`multer-gridfs-storage`), JWT (`jsonwebtoken`), `bcrypt`, `express-validator`, `moment-timezone`, `cors` |
-| **AI / Face Service** | Python 3.12, Flask, `face_recognition`, `dlib`, PyTorch (MiniFASNet V1SE & V2 anti-spoofing), OpenCV (Widerface-RetinaFace detection), NumPy `< 2.0`, Pillow |
+| **Backend** | Node.js (20 LTS), Express.js, MongoDB Atlas, Mongoose, GridFS (`multer-gridfs-storage`), JWT (`jsonwebtoken`), `bcrypt`, `express-validator`, `moment-timezone`, `cors` |
+| **AI / Face Service** | Python 3.12, Flask, `face_recognition`, `dlib`, PyTorch (MiniFASNet V1SE & V2 anti-spoofing), OpenCV (Widerface-RetinaFace), NumPy `< 2.0`, Pillow |
 
 ---
 
@@ -57,46 +81,47 @@
 ```text
 Hostel_minor_project/
 ├── Backend/
-│   ├── config.js                   # Centralized env configuration
+│   ├── config.js                   # Centralized env config (PORT, MONGO_URI, CORS_ORIGIN, PUBLIC_BACKEND_URL)
 │   ├── db.js                       # MongoDB connection
-│   ├── index.js                    # Express entry point & route mounting
+│   ├── index.js                    # Express server, trust proxy & comma-separated CORS
 │   ├── .env.example                # Environment variable template
-│   ├── middleware/                 # JWT auth, register verify, GridFS uploads
-│   ├── models/                     # Mongoose schemas (User, Admins, Room, MessBill, Announcement, Attend, Stoken, Complains, Feedback)
+│   ├── middleware/                 # fetchuser, fetchadmin, register_verify, GridFS upload (PNG/JPG/WebP, 5 MB)
+│   ├── models/                     # User, Admins, Room, MessBill, Announcement, Attend, Stoken, Complains, Feedback
 │   └── routes/
-│       ├── auth.js                 # Signup, unified login, getuser
+│       ├── auth.js                 # Signup, unified login (admin + student), getuser
 │       ├── room_allot.js           # Room booking & availability
 │       ├── mess.js                 # Student bill & admin mess management
 │       ├── gate_stoken.js          # Student gate passes & QR data
-│       ├── attendence.js           # Attendance verification & GridFS photo routes
+│       ├── attendence.js           # Attendance verification & GridFS photo serve/upload
 │       ├── complains_route.js      # Complaints CRUD
 │       ├── feedback.js             # Feedback submit/list
 │       ├── announcements.js        # Public feed & admin announcement CRUD
 │       └── admin_routes/
-│           ├── admin_auth.js       # Bootstrap/protected newadmin, adminlogin, getadmin
-│           ├── getallusers.js      # Users, complaints, passes, attendance, stats
+│           ├── admin_auth.js       # newadmin (bootstrap/protected), adminlogin, getadmin, uploadphoto
+│           ├── getallusers.js      # Users, complaints (newest-first), passes, attendance, stats
 │           └── updates.js          # Admin Out/In time updates
 ├── Python/
-│   ├── python.py                   # Flask microservice (port 8085)
+│   ├── python.py                   # Flask microservice (reads $PORT, default 8085)
 │   ├── test.py                     # Anti-spoofing inference pipeline
-│   ├── requirements.txt            # Python dependencies (pinned for compatibility)
+│   ├── requirements.txt            # Pinned Python dependencies
 │   ├── resources/                  # Pretrained MiniFASNet & RetinaFace models
 │   └── src/                        # Anti-spoof model definitions & predictor
 ├── public/
-│   ├── index.html                  # App metadata & mobile/PWA tags
-│   ├── manifest.json               # PWA manifest (ABH Hostel)
-│   ├── roclogo.png                 # App icon (512x512)
-│   └── sw.js                       # Service worker
+│   ├── index.html                  # App metadata & mobile/PWA tags (cleaned legacy scripts)
+│   ├── manifest.json               # PWA manifest (ABH Hostel, #0f1d2e theme)
+│   ├── roclogo.png                 # 512×512 isometric H app icon & favicon
+│   └── sw.js                       # Service worker (abh-hostel-v3, bypasses /api/)
+├── vercel.json                     # SPA rewrites + security headers
 └── src/
     ├── App.js                      # Route-based shell (Auth / Student / Admin)
-    ├── modern.css                  # Slate + Indigo/Violet theme & layout styles
-    ├── context/                    # React Context state & dynamic backend URL
+    ├── modern.css                  # Campus Executive design system, glass auth & mobile layer
+    ├── context/noteState.js        # Centralized REACT_APP_API_URL + Student/Admin profile state
     └── components/                 # Student & Admin pages, AttendanceCalendar, MobileBottomNav, InstallAppBanner, static/
 ```
 
 ---
 
-## Installation & Setup (Windows PowerShell)
+## Local Setup (Windows PowerShell)
 
 ### 1. Clone the Repository
 
@@ -105,27 +130,23 @@ git clone https://github.com/Markandeshankar1213/Hostel-Managment-System.git
 cd Hostel-Managment-System
 ```
 
-### 2. Start MongoDB
-
-Make sure MongoDB is running locally (or prepare a MongoDB Atlas URI):
+### 2. Start MongoDB (or use MongoDB Atlas)
 
 ```powershell
 Start-Service MongoDB
 ```
 
-### 3. Setup & Run Backend (Port `5000`)
+### 3. Run Backend (Port `5000`)
 
 ```powershell
 cd Backend
 Copy-Item .env.example .env
-# Edit .env with your MONGO_URI and strong JWT secrets
+# Update MONGO_URI and JWT secrets in .env
 npm install
 node index.js
 ```
 
-Backend runs at `http://localhost:5000`.
-
-### 4. Setup & Run Frontend (Port `3000`)
+### 4. Run Frontend (Port `3000`)
 
 Open a new PowerShell window in the project root:
 
@@ -134,72 +155,66 @@ npm install --legacy-peer-deps
 npm start
 ```
 
-> **Note:** `--legacy-peer-deps` is required because `react-qr-reader@2.2.1` (still listed in `package.json`) declares a peer dependency on React 16 while the project runs React 18. The active admin scanner uses `html5-qrcode`.
+> **Note:** `--legacy-peer-deps` is required because `react-qr-reader@2.2.1` (still listed in `package.json`) declares a React 16 peer dependency while the project uses React 18. The active scanner uses `html5-qrcode`.
 >
-> **Tip:** `npm start` may display harmless source-map warnings from `flowbite`. You can hide them by adding `GENERATE_SOURCEMAP=false` to a `.env` file in the project root.
+> **Tip:** Set `GENERATE_SOURCEMAP=false` in a root `.env` file to suppress harmless `flowbite` source-map warnings.
 
-Frontend runs at `http://localhost:3000`.
-
-### 5. Setup & Run Python Face Verification Service (Port `8085`)
-
-Open a new PowerShell window in the `Python` directory:
+### 5. Run Python Face Verification Service (Optional, Port `8085`)
 
 ```powershell
 cd Python
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install "setuptools<81"
-```
-
-> **Windows Python 3.12 Note for `dlib`:** Building `dlib` from source requires Visual Studio C++ Build Tools. To avoid that on Windows 64-bit with Python 3.12, install a prebuilt `dlib` wheel (for example `dlib-19.24.99-cp312-cp312-win_amd64.whl`) before running `pip install -r requirements.txt`:
->
-> ```powershell
-> pip install path\to\dlib-19.24.99-cp312-cp312-win_amd64.whl
-> ```
-
-Then install the remaining requirements and start the Flask service using the virtual environment interpreter:
-
-```powershell
+# On Windows Python 3.12, install a prebuilt dlib cp312 wheel first to avoid needing Visual C++ Build Tools
 pip install -r requirements.txt
 .\.venv\Scripts\python.exe python.py
 ```
 
-Python microservice runs at `http://127.0.0.1:8085`.
+---
+
+## Environment Variables
+
+### Backend (`Backend/.env` / Render)
+
+| Variable | Example / Default | Description |
+| --- | --- | --- |
+| `NODE_VERSION` | `20` | **Required on Render** (Node 25/26 breaks `buffer-equal-constant-time` in `jsonwebtoken@9.0.0`) |
+| `PORT` | `5000` | Express server port (Render injects this automatically) |
+| `MONGO_URI` | `mongodb+srv://.../app?retryWrites=true&w=majority` | MongoDB / Atlas connection string |
+| `CORS_ORIGIN` | `https://your-app.vercel.app` | Single origin or comma-separated list (**no trailing `/`**) |
+| `PUBLIC_BACKEND_URL` | *(optional)* | Public backend URL override (auto-detected via proxy headers if blank) |
+| `JWT_SECRET` | *(strong random string)* | Secret for student JWT tokens |
+| `ADMIN_JWT_SECRET` | *(strong random string)* | Secret for admin JWT tokens |
+| `JWT_EXPIRES_IN` | `7d` | JWT expiration duration |
+| `PYTHON_SERVICE_URL` | `http://127.0.0.1:8085` | Base URL for the Flask face service |
+| `ENABLE_GEOFENCE` | `false` | Enable/disable GPS geofence check on attendance |
+
+### Frontend (Root `.env` / Vercel)
+
+| Variable | Example / Value | Description |
+| --- | --- | --- |
+| `REACT_APP_API_URL` | `https://your-backend.onrender.com` | Production backend URL (**no trailing `/`**; unset locally to auto-use host:5000) |
+| `REACT_APP_BACKEND_HOST` | `window.location.hostname` | Optional local LAN override |
+| `REACT_APP_BACKEND_PORT` | `5000` | Optional local port override |
+| `CI` | `false` | Prevents ESLint warnings from failing Vercel builds |
+| `GENERATE_SOURCEMAP` | `false` | Hides third-party `flowbite` source-map warnings |
 
 ---
 
-## Configuration
+## Production Deployment Summary (Free Tier)
 
-### Backend (`Backend/.env`)
-
-Copy `Backend/.env.example` to `Backend/.env` and configure:
-
-| Variable | Default / Example | Description |
-| --- | --- | --- |
-| `PORT` | `5000` | Express server port |
-| `CORS_ORIGIN` | `http://localhost:3000` | Allowed frontend origin for CORS |
-| `MONGO_URI` | `mongodb://127.0.0.1:27017/app` | MongoDB connection string |
-| `JWT_SECRET` | *(change in prod)* | Secret key for student JWT tokens |
-| `ADMIN_JWT_SECRET` | *(change in prod)* | Secret key for admin JWT tokens |
-| `JWT_EXPIRES_IN` | `7d` | JWT expiration duration |
-| `PYTHON_SERVICE_URL` | `http://127.0.0.1:8085` | Base URL for the Flask face service |
-| `ENABLE_GEOFENCE` | `false` | Enable/disable GPS geofence enforcement on attendance |
-
-### Frontend (Optional `.env` in project root)
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `REACT_APP_BACKEND_HOST` | `window.location.hostname` | Override backend host/IP |
-| `REACT_APP_BACKEND_PORT` | `5000` | Override backend port |
-| `GENERATE_SOURCEMAP` | `true` | Set `false` to silence `flowbite` source-map warnings |
+1. **MongoDB Atlas:** Create an M0 Free cluster, add a DB user, allow IP `0.0.0.0/0`, and copy the connection string with `/app` before `?retryWrites=...`.
+2. **Render (Backend):** New Web Service → Root Directory: `Backend` → Build: `npm install` → Start: `node index.js` → Add env vars above **including `NODE_VERSION=20`**.
+3. **Vercel (Frontend):** Import repo → **Application Preset: `Create React App`** → Install Command: `npm install --legacy-peer-deps` → Build: `npm run build` → Output: `build` → Add `REACT_APP_API_URL`, `CI=false`, `GENERATE_SOURCEMAP=false`.
+4. **Update Render `CORS_ORIGIN`** to your exact Vercel URL (no trailing `/`) and redeploy.
+5. **Create First Admin** (below) and sign in at `/signin`.
 
 ---
 
 ## Creating the First Admin Account
 
-`POST /api/admin_auth/newadmin` allows creating the **initial** admin account when the `admins` collection is empty (`count === 0`). Once at least one admin exists, the endpoint requires a valid admin auth token.
-
-Run this in PowerShell while the backend is running:
+`POST /api/admin_auth/newadmin` allows creating the initial admin account when the **`Admins`** collection (note capital **`A`**) is empty. Once an admin exists, the endpoint requires a valid admin token.
 
 ```powershell
 $body = @{
@@ -209,71 +224,44 @@ $body = @{
   password = "YourStrongPassword123"
 } | ConvertTo-Json
 
-Invoke-RestMethod -Uri "http://localhost:5000/api/admin_auth/newadmin" -Method Post -ContentType "application/json" -Body $body
+Invoke-RestMethod -Uri "https://hostel-managment-system-61pp.onrender.com/api/admin_auth/newadmin" -Method Post -ContentType "application/json" -Body $body
 ```
 
-After creation, sign in via the same unified login page at `http://localhost:3000/signin` — admin accounts are automatically redirected to `/adminhome`.
+To reset an admin password without a UI endpoint, delete the old document in **MongoDB Atlas → Data Explorer → `app` → `Admins`**, then re-run the command above with a new password.
 
 ---
 
 ## API Endpoints Overview
 
-### Auth & Room Booking
-- `POST /api/auth/createuser` — Register a student account
-- `POST /api/auth/login` — Unified login for students & admins (returns `role` + JWT)
-- `GET /api/auth/getuser` — Get logged-in student details
-- `POST /api/b/bookroom` — Book a hostel room
-- `GET /api/b/detailsroom` — Get booked room details
-- `GET /api/b/roomnumbers` — List room numbers/occupancy
-
-### Gate Pass, Attendance, Mess, Complaints, Feedback & Announcements
-- **Gate Pass (`/api/g`):** `POST /gatetoken`, `GET /gatetoken`, `GET /fetchlasttoken`, `POST /updateouttime`, `POST /updateintime`
-- **Attendance (`/api/a`):** `POST /attend` (selfie + Python verification), `GET /attend`, `POST /newupload`, `GET /newupload/:filename`, `GET /tempupload/:filename`
+- **Auth (`/api/auth`):** `POST /createuser`, `POST /login` (unified student & admin), `GET /getuser`
+- **Rooms (`/api/b`):** `POST /bookroom`, `GET /detailsroom`, `GET /roomnumbers`
 - **Mess (`/api/m`):** `GET /mybill` (student), `GET /all` (admin), `PUT /update` (admin)
+- **Gate Pass (`/api/g`):** `POST /gatetoken`, `GET /gatetoken`, `GET /fetchlasttoken`, `POST /updateouttime`, `POST /updateintime`
+- **Attendance & Photos (`/api/a`):** `POST /attend`, `GET /attend`, `POST /newupload` (student photo), `GET /newupload/:filename` (serves student & admin GridFS photos), `GET /tempupload/:filename`
 - **Complaints (`/api/c`):** `POST /newcomplain`, `GET /newcomplain`, `PATCH /newcomplain`, `DELETE /newcomplain`
 - **Feedback (`/api/f`):** `POST /feedback` (student), `GET /feedback` (admin)
 - **Announcements (`/api/an`):** `GET /all` (public), `POST /new` (admin), `DELETE /:id` (admin)
-
-### Admin Routes
-- **Admin Auth (`/api/admin_auth`):** `POST /newadmin`, `POST /adminlogin`, `GET /getadmin`
+- **Admin Auth (`/api/admin_auth`):** `POST /newadmin`, `POST /adminlogin`, `GET /getadmin`, `POST /uploadphoto` (admin avatar)
 - **Admin Data (`/api/ad`):** `GET /getallusers`, `GET /allcomplains`, `GET /getallpasses`, `GET /allattendance`, `GET /stats`
 - **Gate Updates (`/api/ud`):** `POST /updateouttime`, `POST /updateintime`
-
-### Python Microservice (`http://127.0.0.1:8085`)
-- `GET /` — Health check
-- `POST / GET /check` — Face recognition + anti-spoofing check
-
----
-
-## Mobile App (PWA) Usage
-
-1. Connect your mobile phone and PC to the same Wi-Fi network.
-2. Set `CORS_ORIGIN` in `Backend/.env` to match your PC's LAN URL if needed, and start the backend and frontend.
-3. Open `http://<YOUR_PC_IP>:3000` in your phone's browser.
-4. For **full PWA installation, camera scanning, and GPS geofencing**, serve the production build (`npm run build`) over **HTTPS** (modern mobile browsers restrict camera, geolocation, and install prompts on plain HTTP except `localhost`).
+- **Python Face Service:** `GET /`, `POST / GET /check`
 
 ---
 
 ## Security Notes
 
-- Always replace the placeholder `JWT_SECRET` and `ADMIN_JWT_SECRET` values in `Backend/.env` with strong random strings before deploying.
-- Never commit `.env` files, `node_modules/`, or `Python/.venv/` (already excluded via `.gitignore`).
-- Admin-only routes enforce role verification (`role === 'admin'`) using `ADMIN_JWT_SECRET`.
+- Always use strong, unique values for `JWT_SECRET` and `ADMIN_JWT_SECRET` in production and never commit `.env` files or real passwords.
+- Admin-only endpoints enforce `role === 'admin'` using `ADMIN_JWT_SECRET`.
+- Profile photo uploads restrict MIME types (`PNG`, `JPG`, `JPEG`, `WebP`) and enforce a `5 MB` size limit.
+- `vercel.json` sends `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy: strict-origin-when-cross-origin`.
 
 ---
 
-## Contributing
+## Contributing & License
 
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -m "Add your feature"`)
-4. Push to your branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
----
-
-## License
-
+Contributions are welcome via Fork → Feature Branch → Pull Request.
 This project is intended for educational and hostel management use. See [Python/LICENSE](./Python/LICENSE) for license details covering the bundled anti-spoofing module.
+
+
+
+## Developed By Umashanker Markande
