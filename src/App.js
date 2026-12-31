@@ -54,7 +54,6 @@ function AppShell() {
           <Route exact path="/signin" element={<Signin/>}/>
           <Route exact path="/adminsignin" element={<Navigate to="/signin" replace/>}/>
         </Routes>
-        <InstallAppBanner/>
       </div>
     );
   }
