@@ -38,7 +38,7 @@ router.get('/allcomplains', fetchadmin, async (req, res) => {
         if (!admin || admin.role !== 'admin') {
             return res.status(401).json({ message: "Access denied", response: false });
         }
-        const allcomps = await Complain.find({ status: "Pending" });
+        const allcomps = await Complain.find({ status: "Pending" }).sort({ date: -1 });
         return res.json({ allcomps, complains_length: allcomps.length, response: true });
     } catch (error) {
         console.log(error);

@@ -3822,3 +3822,185 @@ html, body, .App, .app-shell {
     line-height: 1.1 !important;
   }
 }
+
+/* ==========================================================
+   Unified Admin Portal Layout & Display Utilities
+   ========================================================== */
+.admin-page-wrap {
+  width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 24px;
+}
+
+.admin-content-area {
+  margin: 18px 28px 0;
+  width: auto;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-sizing: border-box;
+}
+
+.admin-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.admin-kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-xs);
+  border-left: 4px solid var(--primary);
+}
+
+.admin-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-kpi-value {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-btn-teal {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: 8px !important;
+  padding: 6px 13px !important;
+  font-size: 0.79rem !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.admin-btn-teal:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.admin-btn-slate {
+  background: #1e3a5f !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 6px 13px !important;
+  font-size: 0.79rem !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.admin-btn-emerald {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 6px 13px !important;
+  font-size: 0.79rem !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.admin-id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-family: monospace;
+  font-size: 0.69rem;
+  cursor: pointer;
+}
+
+.admin-id-pill:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.admin-ann-item {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary);
+  border-radius: 12px;
+  padding: 15px 17px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.admin-badge {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Fix legacy gp.css max-width:80vw clipping on wide desktop screens */
+@media (min-width: 1001px) {
+  .calcby {
+    width: auto !important;
+    max-width: none !important;
+    margin: 18px 28px !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  .admin-content-area {
+    margin: 14px auto 0 !important;
+    width: calc(100% - 28px) !important;
+    max-width: calc(100% - 28px) !important;
+  }
+  .admin-card {
+    padding: 16px !important;
+  }
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-kpi-value {
+    font-size: 1.24rem;
+  }
+  .admin-ann-item {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .admin-ann-item button {
+    align-self: flex-end;
+  }
+}

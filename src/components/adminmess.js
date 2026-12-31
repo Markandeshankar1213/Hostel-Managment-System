@@ -4,10 +4,19 @@ import noteContext from '../context/noteContext';
 
 const formatINR = (val) => `₹${Number(val || 0).toLocaleString('en-IN')}`;
 
+const getInitials = (name) =>
+  (name || 'S')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('');
+
 export const Adminmess = () => {
   const { state, dispatch } = useContext(noteContext);
   const navigate = useNavigate();
   const [bills, setBills] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [summary, setSummary] = useState({ totalBilled: 0, totalUsed: 0, totalLeft: 0, activeCount: 0 });
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
@@ -32,7 +41,7 @@ export const Adminmess = () => {
         setStatusMsg({ type: 'error', text: json.message || 'Unable to load mess bills.' });
       }
     } catch (err) {
-      setStatusMsg({ type: 'error', text: 'Cannot connect to backend server (port 5000).' });
+      setStatusMsg({ type: 'error', text: 'Cannot connect to server. Please try again.' });
     } finally {
       setLoading(false);
     }
@@ -60,9 +69,7 @@ export const Adminmess = () => {
     });
   };
 
-  const cancelEdit = () => {
-    setEditingId(null);
-  };
+  const cancelEdit = () => setEditingId(null);
 
   const saveEdit = async (userId) => {
     setSaving(true);
@@ -91,51 +98,78 @@ export const Adminmess = () => {
         setStatusMsg({ type: 'error', text: json.message || 'Failed to update mess bill.' });
       }
     } catch (err) {
-      setStatusMsg({ type: 'error', text: 'Cannot connect to backend server (port 5000).' });
+      setStatusMsg({ type: 'error', text: 'Cannot connect to server. Please try again.' });
     } finally {
       setSaving(false);
     }
   };
 
+  const q = searchQuery.trim().toLowerCase();
+  const filteredBills = bills.filter((b) => {
+    if (!q) return true;
+    return (
+      String(b.room || '').toLowerCase().includes(q) ||
+      String(b.name || '').toLowerCase().includes(q)
+    );
+  });
+
   return (
-    <div className="one two fourth justify-content-center calcby" style={{ flexDirection: 'column', gap: 20 }}>
-      {/* KPI Summary Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, width: '100%' }}>
-        {[
-          { label: 'Total Billed', value: formatINR(summary.totalBilled), accent: '#0f766e' },
-          { label: 'Total Used', value: formatINR(summary.totalUsed), accent: '#0ea5e9' },
-          { label: 'Total Remaining', value: formatINR(summary.totalLeft), accent: '#10b981' },
-          { label: 'Active Mess Accounts', value: summary.activeCount, accent: '#f59e0b' },
-        ].map((card) => (
-          <div
-            key={card.label}
-            className="bg-white shadow-soft-xl rounded-2xl"
-            style={{ padding: '18px 20px', borderLeft: `4px solid ${card.accent}` }}
-          >
-            <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {card.label}
-            </div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0f172a', marginTop: 4, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-              {card.value}
-            </div>
-          </div>
-        ))}
+    <div className="admin-page-wrap">
+      <div className="exec-topbar">
+        <div>
+          <div className="exec-topbar-eyebrow">Amarkantak Boys Hostel</div>
+          <h1 className="exec-topbar-title">Mess Billing Manager</h1>
+          <p className="exec-topbar-sub">Update student dining credits, monthly usage, and account status</p>
+        </div>
+        <div className="exec-topbar-right">
+          <span className="exec-status-badge">
+            <span className="exec-status-dot"></span>
+            {summary.activeCount} Active Accounts
+          </span>
+        </div>
       </div>
 
-      {/* Students Mess Bill Table */}
-      <div className="relative flex flex-col min-w-0 break-words bg-white shadow-soft-xl rounded-2xl bg-clip-border p-4" style={{ width: '100%' }}>
-        <div className="relative overflow-x-auto sm:rounded-lg">
-          <div className="reloadhistorydiv">
+      <div className="admin-content-area">
+        {/* KPI Summary Row */}
+        <div className="admin-kpi-grid">
+          <div className="admin-kpi-card" style={{ borderLeftColor: '#0f766e' }}>
+            <div className="admin-kpi-label">Total Billed</div>
+            <div className="admin-kpi-value">{formatINR(summary.totalBilled)}</div>
+          </div>
+          <div className="admin-kpi-card" style={{ borderLeftColor: '#d97706' }}>
+            <div className="admin-kpi-label">Total Used</div>
+            <div className="admin-kpi-value">{formatINR(summary.totalUsed)}</div>
+          </div>
+          <div className="admin-kpi-card" style={{ borderLeftColor: '#059669' }}>
+            <div className="admin-kpi-label">Remaining</div>
+            <div className="admin-kpi-value">{formatINR(summary.totalLeft)}</div>
+          </div>
+          <div className="admin-kpi-card" style={{ borderLeftColor: '#1e3a5f' }}>
+            <div className="admin-kpi-label">Active Accounts</div>
+            <div className="admin-kpi-value">{summary.activeCount}</div>
+          </div>
+        </div>
+
+        {/* Students Mess Bill Table */}
+        <div className="admin-card">
+          <div className="reloadhistorydiv" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <p style={{ margin: 0 }}>Mess Bill Management ({bills.length})</p>
-              <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: 2 }}>
-                Click Edit on any student to update their total, used, last month bill, or status
+              <p>Mess Bill Management ({filteredBills.length})</p>
+              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
+                Click Edit on any row to update total, used, last month bill, or status
               </div>
             </div>
-            <div className="sbTnsdiv">
+            <div className="sbTnsdiv" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                className="admin-search-input"
+                placeholder="Search room or student..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
               <button
                 type="button"
-                className="text-black bg-gray-100 hover:bg-gray-200 font-medium rounded-lg text-sm p-2.5 text-center inline-flex items-center"
+                className="font-medium rounded-lg text-sm p-2.5 text-center inline-flex items-center"
                 onClick={fetchBills}
                 title="Refresh mess bills"
               >
@@ -152,8 +186,9 @@ export const Adminmess = () => {
               role="alert"
               style={{
                 padding: '12px 14px',
-                borderRadius: 12,
+                borderRadius: 10,
                 fontSize: '0.88rem',
+                fontWeight: 600,
                 marginBottom: 14,
                 background: statusMsg.type === 'success' ? '#d1fae5' : '#fee2e2',
                 color: statusMsg.type === 'success' ? '#065f46' : '#991b1b',
@@ -163,157 +198,161 @@ export const Adminmess = () => {
             </div>
           )}
 
-          <table className="w-full text-sm text-left text-gray-500">
-            <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-              <tr>
-                <th scope="col" className="px-6 py-3">Room</th>
-                <th scope="col" className="px-6 py-3">Student</th>
-                <th scope="col" className="px-6 py-3">Last Month</th>
-                <th scope="col" className="px-6 py-3">Used</th>
-                <th scope="col" className="px-6 py-3">Total</th>
-                <th scope="col" className="px-6 py-3">Left</th>
-                <th scope="col" className="px-6 py-3">Status</th>
-                <th scope="col" className="px-6 py-3">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
+          <div className="relative overflow-x-auto sm:rounded-lg">
+            <table className="w-full text-sm text-left text-gray-500">
+              <thead className="text-xs uppercase">
                 <tr>
-                  <td colSpan="8" className="px-6 py-8 text-center">Loading mess bills...</td>
+                  <th scope="col" className="px-6 py-3">Room</th>
+                  <th scope="col" className="px-6 py-3">Resident</th>
+                  <th scope="col" className="px-6 py-3">Last Month</th>
+                  <th scope="col" className="px-6 py-3">Used</th>
+                  <th scope="col" className="px-6 py-3">Total</th>
+                  <th scope="col" className="px-6 py-3">Left</th>
+                  <th scope="col" className="px-6 py-3">Status</th>
+                  <th scope="col" className="px-6 py-3">Action</th>
                 </tr>
-              ) : bills.length === 0 ? (
-                <tr>
-                  <td colSpan="8" className="px-6 py-8 text-center">No allocated students found.</td>
-                </tr>
-              ) : (
-                bills.map((b) => {
-                  const isEditing = editingId === String(b.user);
-                  const inputStyle = {
-                    width: 90,
-                    padding: '6px 8px',
-                    borderRadius: 8,
-                    border: '1.5px solid #cbd5e1',
-                    background: '#fff',
-                    color: '#0f172a',
-                    fontSize: '0.85rem',
-                  };
-                  return (
-                    <tr key={String(b.user)} className="bg-white border-b">
-                      <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">
-                        Room {b.room}
-                      </th>
-                      <td className="px-6 py-4" style={{ fontWeight: 600, color: '#0f172a' }}>{b.name}</td>
-                      <td className="px-6 py-4">
-                        {isEditing ? (
-                          <input
-                            type="number"
-                            min="0"
-                            style={inputStyle}
-                            value={draft.last}
-                            onChange={(e) => setDraft({ ...draft, last: e.target.value })}
-                          />
-                        ) : (
-                          formatINR(b.last)
-                        )}
-                      </td>
-                      <td className="px-6 py-4">
-                        {isEditing ? (
-                          <input
-                            type="number"
-                            min="0"
-                            style={inputStyle}
-                            value={draft.used}
-                            onChange={(e) => setDraft({ ...draft, used: e.target.value })}
-                          />
-                        ) : (
-                          formatINR(b.used)
-                        )}
-                      </td>
-                      <td className="px-6 py-4">
-                        {isEditing ? (
-                          <input
-                            type="number"
-                            min="0"
-                            style={inputStyle}
-                            value={draft.total}
-                            onChange={(e) => setDraft({ ...draft, total: e.target.value })}
-                          />
-                        ) : (
-                          formatINR(b.total)
-                        )}
-                      </td>
-                      <td className="px-6 py-4" style={{ fontWeight: 700, color: '#047857' }}>
-                        {isEditing
-                          ? formatINR(Math.max(0, Number(draft.total || 0) - Number(draft.used || 0)))
-                          : formatINR(b.left)}
-                      </td>
-                      <td className="px-6 py-4">
-                        {isEditing ? (
-                          <select
-                            style={{ ...inputStyle, width: 96 }}
-                            value={draft.status}
-                            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
-                          >
-                            <option value="Active">Active</option>
-                            <option value="Paused">Paused</option>
-                          </select>
-                        ) : (
-                          <span
-                            style={{
-                              display: 'inline-block',
-                              padding: '4px 12px',
-                              borderRadius: '999px',
-                              fontSize: '0.76rem',
-                              fontWeight: 600,
-                              background: b.status === 'Active' ? '#d1fae5' : '#fef3c7',
-                              color: b.status === 'Active' ? '#065f46' : '#92400e',
-                            }}
-                          >
-                            {b.status}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {isEditing ? (
-                          <div style={{ display: 'flex', gap: 6 }}>
-                            <button
-                              type="button"
-                              className="pview"
-                              disabled={saving}
-                              style={{ background: '#4f46e5', color: '#fff' }}
-                              onClick={() => saveEdit(b.user)}
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan="8" className="px-6 py-8 text-center">Loading mess bills...</td>
+                  </tr>
+                ) : filteredBills.length === 0 ? (
+                  <tr>
+                    <td colSpan="8" className="px-6 py-8 text-center">
+                      {q ? 'No students match your search.' : 'No allocated students found.'}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredBills.map((b) => {
+                    const isEditing = editingId === String(b.user);
+                    const inputStyle = {
+                      width: 92,
+                      padding: '6px 8px',
+                      borderRadius: 8,
+                      border: '1.5px solid #cbd5e1',
+                      background: '#fff',
+                      color: '#0f1d2e',
+                      fontSize: '0.85rem',
+                    };
+                    return (
+                      <tr key={String(b.user)}>
+                        <th scope="row" className="px-6 py-4 whitespace-nowrap tabular-nums" style={{ fontWeight: 700, color: '#0f1d2e' }}>
+                          Room {b.room}
+                        </th>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <span className="student-initials">{getInitials(b.name)}</span>
+                            <span style={{ fontWeight: 600, color: '#0f1d2e' }}>{b.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 tabular-nums">
+                          {isEditing ? (
+                            <input
+                              type="number"
+                              min="0"
+                              style={inputStyle}
+                              value={draft.last}
+                              onChange={(e) => setDraft({ ...draft, last: e.target.value })}
+                            />
+                          ) : (
+                            formatINR(b.last)
+                          )}
+                        </td>
+                        <td className="px-6 py-4 tabular-nums">
+                          {isEditing ? (
+                            <input
+                              type="number"
+                              min="0"
+                              style={inputStyle}
+                              value={draft.used}
+                              onChange={(e) => setDraft({ ...draft, used: e.target.value })}
+                            />
+                          ) : (
+                            formatINR(b.used)
+                          )}
+                        </td>
+                        <td className="px-6 py-4 tabular-nums">
+                          {isEditing ? (
+                            <input
+                              type="number"
+                              min="0"
+                              style={inputStyle}
+                              value={draft.total}
+                              onChange={(e) => setDraft({ ...draft, total: e.target.value })}
+                            />
+                          ) : (
+                            formatINR(b.total)
+                          )}
+                        </td>
+                        <td className="px-6 py-4 tabular-nums" style={{ fontWeight: 700, color: '#059669' }}>
+                          {isEditing
+                            ? formatINR(Math.max(0, Number(draft.total || 0) - Number(draft.used || 0)))
+                            : formatINR(b.left)}
+                        </td>
+                        <td className="px-6 py-4">
+                          {isEditing ? (
+                            <select
+                              style={{ ...inputStyle, width: 96 }}
+                              value={draft.status}
+                              onChange={(e) => setDraft({ ...draft, status: e.target.value })}
                             >
-                              {saving ? '...' : 'Save'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={cancelEdit}
+                              <option value="Active">Active</option>
+                              <option value="Paused">Paused</option>
+                            </select>
+                          ) : (
+                            <span
+                              className="admin-badge"
                               style={{
-                                padding: '6px 10px',
-                                borderRadius: 8,
-                                background: '#f1f5f9',
-                                color: '#475569',
-                                fontSize: '0.8rem',
-                                fontWeight: 600,
-                                border: 'none',
-                                cursor: 'pointer',
+                                background: b.status === 'Active' ? '#d1fae5' : '#fef3c7',
+                                color: b.status === 'Active' ? '#065f46' : '#92400e',
                               }}
                             >
-                              Cancel
+                              {b.status}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          {isEditing ? (
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <button
+                                type="button"
+                                className="admin-btn-teal"
+                                disabled={saving}
+                                onClick={() => saveEdit(b.user)}
+                              >
+                                {saving ? '...' : 'Save'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={cancelEdit}
+                                style={{
+                                  padding: '6px 10px',
+                                  borderRadius: 8,
+                                  background: '#f1f5f9',
+                                  color: '#475569',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 600,
+                                  border: '1px solid #e2e8f0',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button type="button" className="pview" onClick={() => startEdit(b)}>
+                              Edit
                             </button>
-                          </div>
-                        ) : (
-                          <button type="button" className="pview" onClick={() => startEdit(b)}>
-                            Edit
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
