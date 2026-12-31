@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abh-hostel-v1';
+const CACHE_NAME = 'abh-hostel-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/roclogo.png'];
 
 self.addEventListener('install', (event) => {
