@@ -136,7 +136,7 @@ export const Signin = () => {
                 type="email"
                 name="email"
                 id="email"
-                placeholder="name@example.com"
+                placeholder="Enter your email"
                 required
                 value={email_input}
                 onChange={(e) => setemail_input(e.target.value)}
@@ -172,7 +172,7 @@ export const Signin = () => {
 
             <div className="auth-links">
               <p>
-                New resident? <Link to="/signup">Create student account</Link>
+                New resident? <Link to="/signup">Sign up</Link>
               </p>
             </div>
           </form>

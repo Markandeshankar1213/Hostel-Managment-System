@@ -1,4 +1,4 @@
-import React, { useState,useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import noteContext from '../context/noteContext'
 
 import { Link, useNavigate, useLocation } from "react-router-dom";
@@ -65,16 +65,20 @@ export const Tsidebar = () => {
   const location = useLocation();
   const activeRoute = location.pathname;
   const isact = activeRoute === '/vichla' ? 2 : activeRoute === '/temp' ? 3 : activeRoute === '/complains' ? 4 : activeRoute === '/attendance' ? 5 : 1;
-  const setact = () => {};
-  const [crossp,setcrossp]=useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const { state, dispatch } = useContext(noteContext);
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [activeRoute]);
 
-  const anotherclick=()=>{
-    setcrossp((crossp+1)%2)
+  const setact = () => {
+    setMobileOpen(false);
+  };
 
-    HandleClick()
-  }
+  const anotherclick = () => {
+    setMobileOpen((prev) => !prev);
+  };
   const navigate = useNavigate();
   const logout=async ()=>{
     localStorage.removeItem('token')
@@ -226,23 +230,34 @@ axios.post(`${state.apiBase}/api/a/newupload`, formData, {headers: {
      }
 
      const vpclicked=async(e)=>{
+      setMobileOpen(false)
       document.getElementById('profilealert').style.display='none'
       document.getElementById('stopcv2').disabled=true
      }
   
   return (
    <>
-  
-    <div className={`hamdiv ${state.value?' ':'displaynone'}`}>
-   <button id="hambutton" className={`colbtn `} onClick={anotherclick}>
+    <div className={`mobile-topbar ${state.value?' ':'displaynone'}`}>
+      <button id="hambutton" type="button" className="colbtn" aria-label="Toggle menu" onClick={anotherclick}>
+        <div id="hb1" className={`bar-top ${mobileOpen ? 'bar-topr' : ''}`}></div>
+        <div id="hb2" className={`bar-middle ${mobileOpen ? 'bar-middler' : ''}`}></div>
+        <div id="hb3" className={`bar-bottom ${mobileOpen ? 'bar-bottomr' : ''}`}></div>
+      </button>
+      <div className="mobile-topbar-brand">
+        <img src={plogo} alt="ABH Logo" />
+        <span>Amarkantak Boys Hostel</span>
+      </div>
+    </div>
 
-   <div id="hb1" className={`bar-top`}></div>
-  <div id="hb2" className={`bar-middle `}></div>
-  <div id="hb3" className={`bar-bottom `}></div>
-   </button>
-   </div>
+    {mobileOpen && (
+      <div
+        className="mobile-drawer-backdrop"
+        onClick={() => setMobileOpen(false)}
+        aria-hidden="true"
+      />
+    )}
   
-      <div id="sideid" className={`bckol ${state.value ? '' : 'displaynone'}`}>
+      <div id="sideid" className={`bckol ${state.value ? '' : 'displaynone'} ${mobileOpen ? 'mobile-drawer-open' : ''}`}>
         <div className="h-19.5" style={{ flexShrink: 0, width: '100%' }}>
         
           <Link 

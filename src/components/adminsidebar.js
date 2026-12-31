@@ -47,28 +47,54 @@ export const Adminsidebar = () => {
   const location = useLocation();
   const p = location.pathname;
   const isact = p === '/adminpasses' ? 2 : p === '/adminfeedback' ? 3 : p === '/admincomplains' ? 4 : p === '/adminattendance' ? 5 : p === '/adminannouncements' ? 6 : p === '/adminmess' ? 7 : 1;
-  const setact = () => {};
+  const [mobileOpen, setMobileOpen] = useState(false);
   const { state, dispatch } = useContext(noteContext);
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [p]);
+
+  const setact = () => {
+    setMobileOpen(false);
+  };
+
   const navigate = useNavigate();
-  const logout=async ()=>{
-    localStorage.clear()
+  const logout = async () => {
+    localStorage.clear();
+    setMobileOpen(false);
     dispatch({ type: 'UPDATE_AVALUE', payload: false });
-    navigate("/signin")
- 
-  }
+    navigate("/signin");
+  };
 
- 
-
-  
   return (
    <>
-  
+      <div className={`mobile-topbar ${state.adminsidebar ? '' : 'displaynone'}`}>
+        <button
+          type="button"
+          id="admin-hambutton"
+          className="colbtn"
+          aria-label="Toggle menu"
+          onClick={() => setMobileOpen((prev) => !prev)}
+        >
+          <div className={`bar-top ${mobileOpen ? 'bar-topr' : ''}`}></div>
+          <div className={`bar-middle ${mobileOpen ? 'bar-middler' : ''}`}></div>
+          <div className={`bar-bottom ${mobileOpen ? 'bar-bottomr' : ''}`}></div>
+        </button>
+        <div className="mobile-topbar-brand">
+          <img src={plogo} alt="ABH Logo" />
+          <span>ABH Warden Console</span>
+        </div>
+      </div>
 
-   {/* <button className="colbtn" onClick={event => handleClick(event,`${parseInt(number)}` )}>col</button> */}
+      {mobileOpen && (
+        <div
+          className="mobile-drawer-backdrop"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
-  
-      <div id="sideid" className={`bckol ${state.adminsidebar ? '' : 'displaynone'}`}>
+      <div id="sideid" className={`bckol ${state.adminsidebar ? '' : 'displaynone'} ${mobileOpen ? 'mobile-drawer-open' : ''}`}>
         <div className="h-19.5" style={{ flexShrink: 0, width: '100%' }}>
           <i
             className="absolute top-0 right-0 p-4 opacity-50 cursor-pointer fas fa-times text-slate-400 xl:hidden"

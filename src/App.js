@@ -61,7 +61,7 @@ function AppShell() {
   return (
     <div className="d-flex justify-content-center app-shell">
       {isAdminPage ? <Adminsidebar/> : <Tsidebar/>}
-      <div className={`appkiauto ${isAdminPage ? '' : 'has-mobile-nav'}`} style={{overflow:"auto"}}>
+      <div className="appkiauto has-mobile-nav" style={{overflow:"auto"}}>
         <Routes>
           <Route exact path="/" element={<Home/>}/>
           <Route exact path="/home" element={<Home/>}/>
@@ -79,7 +79,7 @@ function AppShell() {
           <Route exact path="/adminmess" element={<Adminmess/>}/>
         </Routes>
       </div>
-      {!isAdminPage && <MobileBottomNav/>}
+      <MobileBottomNav isAdmin={isAdminPage}/>
       <InstallAppBanner/>
     </div>
   );
