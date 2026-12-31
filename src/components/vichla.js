@@ -283,7 +283,7 @@ export const Vichla = () => {
                     <button
                       type="button"
                       className="btn text-white font-medium rounded-lg text-sm px-5 py-2.5"
-                      style={{ background: 'linear-gradient(135deg,#4f46e5,#7c3aed)', border: 'none' }}
+                      style={{ background: 'linear-gradient(135deg,#0f766e,#0d9488)', border: 'none' }}
                       data-bs-toggle="modal"
                       data-bs-target="#exampleModal2"
                       onClick={mind}

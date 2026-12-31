@@ -170,7 +170,7 @@ export const Adminpasses = () => {
           { label: 'Pending Out', value: pendingCount, accent: '#f59e0b' },
           { label: 'Currently Out', value: outCount, accent: '#3b82f6' },
           { label: 'Returned', value: returnedCount, accent: '#10b981' },
-          { label: 'Total Passes', value: passes.length, accent: '#4f46e5' },
+          { label: 'Total Passes', value: passes.length, accent: '#0f766e' },
         ].map((card) => (
           <div
             key={card.label}

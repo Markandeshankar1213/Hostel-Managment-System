@@ -246,21 +246,23 @@ axios.post(`${state.apiBase}/api/a/newupload`, formData, {headers: {
         <div className="h-19.5" style={{ flexShrink: 0, width: '100%' }}>
         
           <Link 
-            className="block px-8 py-6 m-0 text-sm whitespace-nowrap text-slate-700"
-            to='#'
+            className="sidebar-brand-link"
+            to='/home'
           >
             <img
               src={plogo}
-              style={{ width: 34, height: 34, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
+              style={{ width: 38, height: 38, borderRadius: 10, objectFit: 'cover', flexShrink: 0, border: '1.5px solid rgba(45, 212, 191, 0.45)' }}
               alt="ABH Logo"
             />
-            <span className="ml-1 font-semibold transition-all duration-200 ease-nav-brand">
-              Hostel Dashboard
-            </span>
+            <div className="sidebar-brand-meta">
+              <span className="sidebar-brand-title">ABH Hostel</span>
+              <span className="sidebar-brand-sub">Student Portal</span>
+            </div>
           </Link>
         </div>
-        <hr className="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-black/40 to-transparent" />
+        <hr />
         <div className="sidebar-nav-wrap">
+          <div className="sidebar-section-label">Main Menu</div>
           <ul id="udlist">
             <li className="mt-0.5 w-full">
               <Link onClick={() => setact(1)}
@@ -349,7 +351,7 @@ axios.post(`${state.apiBase}/api/a/newupload`, formData, {headers: {
                 </div>
                 <div className="contentdata">
                   <div className="onee onec">{state.user_name}</div>
-                  <div className="tonee onec">Room F-{state.user_room}</div>
+                  <div className="tonee onec">{state.user_room && Number(state.user_room) > 0 ? `Room F-${state.user_room}` : 'Room Pending'}</div>
                 </div>
               </div>
               <Link

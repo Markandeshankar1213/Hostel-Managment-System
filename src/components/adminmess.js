@@ -102,7 +102,7 @@ export const Adminmess = () => {
       {/* KPI Summary Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, width: '100%' }}>
         {[
-          { label: 'Total Billed', value: formatINR(summary.totalBilled), accent: '#4f46e5' },
+          { label: 'Total Billed', value: formatINR(summary.totalBilled), accent: '#0f766e' },
           { label: 'Total Used', value: formatINR(summary.totalUsed), accent: '#0ea5e9' },
           { label: 'Total Remaining', value: formatINR(summary.totalLeft), accent: '#10b981' },
           { label: 'Active Mess Accounts', value: summary.activeCount, accent: '#f59e0b' },

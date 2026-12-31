@@ -1,7 +1,7 @@
 import React, { useState,useEffect,useContext } from 'react'
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import noteContext from '../context/noteContext'
-import smoke from './static/smoke.png';
+import foodBanner from './static/food1.jpg';
 import tree from './static/abh-rocket.jpg';
 import photo1 from './static/cit-campus.jpg';
 import photo2 from './static/cit-sports.jpg';
@@ -208,10 +208,52 @@ const handlegender = (e) => {
   setsroom(roomno);
 }
    
+const getGreeting = () => {
+  const hr = new Date().getHours();
+  if (hr < 12) return 'Good morning';
+  if (hr < 17) return 'Good afternoon';
+  return 'Good evening';
+};
+
+const todayIST = new Date().toLocaleDateString('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric'
+});
+
+const displayName = (state.user_name && state.user_name !== 'User' ? state.user_name : sname) || 'Student';
+const hasRoom = Boolean(state.user_room && Number(state.user_room) > 0);
+const messPct = messBill.total > 0 ? Math.min(100, Math.round((messBill.used / messBill.total) * 100)) : 0;
+
   return (
    <>
+<div className="exec-topbar">
+  <div>
+    <div className="exec-topbar-eyebrow">Amarkantak Boys Hostel</div>
+    <h1 className="exec-topbar-title">{getGreeting()}, {displayName}</h1>
+    <p className="exec-topbar-sub">{todayIST} · Student Residence Dashboard</p>
+  </div>
+  <div className="exec-topbar-right">
+    <span className={`exec-status-badge ${hasRoom ? '' : 'badge-pending'}`}>
+      <span className="exec-status-dot"></span>
+      {hasRoom ? `Room F-${state.user_room}` : 'Room Booking Pending'}
+    </span>
+  </div>
+</div>
+
+{hasRoom && (
+  <div className="exec-quick-links">
+    <Link to="/vichla" className="exec-quick-pill pill-primary">Apply Gate Pass</Link>
+    <Link to="/attendance" className="exec-quick-pill">Mark Attendance</Link>
+    <Link to="/complains" className="exec-quick-pill">Report Issue</Link>
+    <Link to="/temp" className="exec-quick-pill">Share Feedback</Link>
+  </div>
+)}
+
 <div id='roombookalert' className={`${roombook_alert} p-4 mt-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-gray-800 dark:text-yellow-300 `} role="alert" >
-  <span className="font-medium"></span> Welcome {sname}, Your room Booking is Pending
+  <span className="font-medium"></span> Welcome {sname}, please select and confirm your room below to unlock all hostel services.
 </div>
     <div className="one two firstinhome">
       
@@ -222,15 +264,25 @@ const handlegender = (e) => {
 <div className="flex flex-wrap -mx-3 twrem">
 <div className="max-w-full px-3 lg:w-1/2 lg:flex-none">
 <div className="flex flex-col h-full">
-<p className="pt-2 mb-1 font-semibold">Welcome to</p>
+<span className="hero-tag">Official Residence</span>
 <h5 className="font-bold">Amarkantak Boys Hostel</h5>
-<p className="mb-12">The hostel facility is available to the regular students who are on the rolls of the institute depending upon the availability.</p>
+<p className="mb-12">Accommodation is allotted to enrolled institute residents based on availability. Manage passes, mess balances, and notices seamlessly.</p>
+<div className="hero-stat-row">
+  <div className="hero-mini-stat">
+    <div className="hero-mini-stat-label">Block</div>
+    <div className="hero-mini-stat-val">ABH Campus</div>
+  </div>
+  <div className="hero-mini-stat">
+    <div className="hero-mini-stat-label">Allotment</div>
+    <div className="hero-mini-stat-val">{hasRoom ? `Room F-${state.user_room}` : 'Pending'}</div>
+  </div>
+</div>
 </div>
 </div>
 <div className="max-w-full px-3 mt-12 ml-auto text-center lg:mt-0 lg:w-5/12 lg:flex-none mbhh">
-<div className="h-full rounded-xl" style={{ overflow: 'hidden', background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' }}>
+<div className="h-full rounded-xl" style={{ overflow: 'hidden', background: 'linear-gradient(155deg, #0f1d2e 0%, #0f766e 100%)' }}>
 <div className="relative flex items-center justify-center h-full">
-<img className="relative z-20 w-full h-full" style={{ objectFit: 'cover', display: 'block', borderRadius: 16 }} src={tree} alt="Amarkantak Boys Hostel" />
+<img className="relative z-20 w-full h-full" style={{ objectFit: 'cover', display: 'block', borderRadius: 12 }} src={tree} alt="Amarkantak Boys Hostel" />
 </div>
 </div>
 </div>
@@ -305,7 +357,7 @@ const handlegender = (e) => {
   <p className="m0 plzslkt" style={{fontWeight: 700, fontSize: '1.05rem', color: '#0f172a'}}>Select Your Room</p>
   <div style={{display:'flex', gap:12, fontSize:'0.75rem', color:'#64748b', alignItems:'center'}}>
     <span style={{display:'inline-flex', alignItems:'center', gap:5}}><i style={{width:10,height:10,borderRadius:3,background:'#fff',border:'1.5px solid #cbd5e1',display:'inline-block'}}></i>Available</span>
-    <span style={{display:'inline-flex', alignItems:'center', gap:5}}><i style={{width:10,height:10,borderRadius:3,background:'#4f46e5',display:'inline-block'}}></i>Selected</span>
+    <span style={{display:'inline-flex', alignItems:'center', gap:5}}><i style={{width:10,height:10,borderRadius:3,background:'#0f766e',display:'inline-block'}}></i>Selected</span>
     <span style={{display:'inline-flex', alignItems:'center', gap:5}}><i style={{width:10,height:10,borderRadius:3,background:'#10b981',display:'inline-block'}}></i>Booked</span>
   </div>
  
@@ -457,103 +509,91 @@ Next
 <div className=" px-3 mt-0 mb-6 lg:mb-0 lg:flex-none panjwta">
 <div className="border-black/12.5 shadow-soft-xl relative z-20 flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
 <div className="flex-auto p-4">
-<div className="py-4 pr-1 mb-4 bg-gradient-to-tl rounded-xl ">
-<div className='blackbgp'>
-<div className="smoky">
-  <div className="d1"><img className='sm1 smdelay' src={smoke} alt="" />
-  <img className='sm1 sm2 smdelay' src={smoke}alt="" />
-  <img className='sm1 sm3 smdelay' src={smoke} alt="" /></div>
-  <div className="d2"><img className='sm1' src={smoke} alt="" />
-  <img className='sm1 sm2' src={smoke}alt="" />
-  <img className='sm1 sm3' src={smoke} alt="" /></div>
-  <div className="d3"><img className='sm1 smdelay2' src={smoke} alt="" />
-  <img className='sm1 sm2 smdelay2' src={smoke}alt="" />
-  <img className='sm1 sm3 smdelay2' src={smoke} alt="" /></div>
-  <div className="d4"><img className='sm1 zsm' src={smoke} alt="" />
-  <img className='sm1 sm2 zsm' src={smoke}alt="" />
-  <img className='sm1 sm3 zsm' src={smoke} alt="" /></div>
-  
-</div>
-</div>
-
-</div>
-<div className="flex items-center justify-between px-2" style={{ marginTop: 10 }}>
-  <div>
-    <h6 className="mb-0" style={{ fontWeight: 700, color: '#0f172a', fontSize: '1.05rem' }}>Mess Details</h6>
-    <p className="mb-0 leading-normal text-xs" style={{ color: '#64748b' }}>
-      <span style={{ fontWeight: 700, color: messBill.status === 'Active' ? '#059669' : '#b45309' }}>{messBill.status}</span>
-      {messBill.activeFrom ? ` from ${new Date(messBill.activeFrom).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : ' — updated by hostel admin'}
-    </p>
+<div className="mess-banner" style={{ backgroundImage: `url(${foodBanner})` }}>
+  <div className="mess-banner-content">
+    <div>
+      <div className="mess-banner-eyebrow">ABH Dining Hall</div>
+      <h6 className="mess-banner-title">Mess Account Ledger</h6>
+      <p className="mess-banner-sub">
+        {messBill.activeFrom ? `Active since ${new Date(messBill.activeFrom).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'Updated live by hostel administration'}
+      </p>
+    </div>
+    <span style={{
+      padding: '4px 11px',
+      borderRadius: '999px',
+      fontSize: '0.72rem',
+      fontWeight: 700,
+      background: messBill.status === 'Active' ? 'rgba(16, 185, 129, 0.92)' : 'rgba(245, 158, 11, 0.92)',
+      color: '#ffffff',
+      flexShrink: 0
+    }}>
+      {messBill.status}
+    </span>
   </div>
-  <span style={{
-    padding: '3px 10px',
-    borderRadius: '999px',
-    fontSize: '0.72rem',
-    fontWeight: 600,
-    background: messBill.status === 'Active' ? '#d1fae5' : '#fef3c7',
-    color: messBill.status === 'Active' ? '#065f46' : '#92400e'
-  }}>
-    {messBill.status}
-  </span>
 </div>
-<div className="px-2" style={{ marginTop: 12 }}>
-  <div style={{ height: 7, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' }}>
+<div className="px-1" style={{ marginTop: 6, marginBottom: 14 }}>
+  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: '#475569', marginBottom: 6, fontWeight: 600 }}>
+    <span>Balance Utilization</span>
+    <span className="tabular-nums" style={{ color: '#0f766e' }}>{messPct}%</span>
+  </div>
+  <div style={{ height: 8, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' }}>
     <div style={{
       height: '100%',
       borderRadius: 999,
-      width: `${messBill.total > 0 ? Math.min(100, Math.round((messBill.used / messBill.total) * 100)) : 0}%`,
-      background: 'linear-gradient(135deg, #4f46e5, #7c3aed)',
+      width: `${messPct}%`,
+      background: 'linear-gradient(135deg, #0f766e, #14b8a6)',
       transition: 'width 0.4s ease'
     }}></div>
   </div>
-  <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: 4 }}>
-    {messBill.total > 0 ? `${Math.min(100, Math.round((messBill.used / messBill.total) * 100))}% balance used` : 'Balance not yet assigned by admin'}
+  <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: 5 }}>
+    {messBill.total > 0 ? `${formatINR(messBill.used)} utilized of ${formatINR(messBill.total)} total credit` : 'Mess balance will appear once assigned by the warden.'}
   </div>
 </div>
-<div className="w-full px-3 mx-auto max-w-screen-2xl rounded-xl">
-<div className="flex flex-wrap mt-0 -mx-2 flex-star">
-<div className="flex-none w-1/4 max-w-full py-3 pl-2 pr-2 mt-0 koiv">
-<div className="flex mb-1 wrapping">
-<div className="flex items-center justify-center mr-2 text-center bg-center rounded fill-current shadow-soft-2xl bg-gradient-to-tl from-purple-700 to-pink-500 text-neutral-900 wrem">
-<FoodBankRoundedIcon sx={{ fontSize: 18,color:"white" }} />
+<div className="w-full px-1 mx-auto max-w-screen-2xl">
+<div className="flex flex-wrap mt-0 -mx-1 flex-star">
+<div className="flex-none w-1/4 max-w-full px-1 mt-0 koiv">
+<div className="mess-stat-tile">
+<div className="flex mb-1 wrapping" style={{ alignItems: 'center' }}>
+<div className="flex items-center justify-center mr-2 text-center rounded wrem kpi-chip-teal">
+<FoodBankRoundedIcon sx={{ fontSize: 16 }} />
 </div>
-<p className="mt-1 mb-0 font-semibold leading-tight text-xs">Last</p>
+<p className="mb-0 font-semibold leading-tight text-xs" style={{ color: '#64748b' }}>Last</p>
 </div>
-<h4 className="font-rs" style={{ fontSize: '1.05rem' }}>{formatINR(messBill.last)}</h4>
-
+<h4 className="font-rs">{formatINR(messBill.last)}</h4>
 </div>
-<div className="flex-none w-1/4 max-w-full py-3 pl-2 pr-2 mt-0 koiv">
-<div className="flex mb-1 wrapping">
-<div className="flex items-center justify-center mr-2 text-center bg-center rounded fill-current shadow-soft-2xl bg-gradient-to-tl from-blue-600 to-cyan-400 text-neutral-900 wrem">
-<AccountBalanceWalletRoundedIcon sx={{ fontSize: 18,color:"white" }} />
-
 </div>
-<p className="mt-1 mb-0 font-semibold leading-tight text-xs">Used</p>
+<div className="flex-none w-1/4 max-w-full px-1 mt-0 koiv">
+<div className="mess-stat-tile">
+<div className="flex mb-1 wrapping" style={{ alignItems: 'center' }}>
+<div className="flex items-center justify-center mr-2 text-center rounded wrem kpi-chip-amber">
+<AccountBalanceWalletRoundedIcon sx={{ fontSize: 16 }} />
 </div>
-<h4 className="font-rs" style={{ fontSize: '1.05rem' }}>{formatINR(messBill.used)}</h4>
-
+<p className="mb-0 font-semibold leading-tight text-xs" style={{ color: '#64748b' }}>Used</p>
 </div>
-<div className="flex-none w-1/4 max-w-full py-3 pl-2 pr-2 mt-0 koiv">
-<div className="flex mb-1 wrapping">
-<div className="flex items-center justify-center mr-2 text-center bg-center rounded fill-current shadow-soft-2xl bg-gradient-to-tl from-red-500 to-yellow-400 text-neutral-900 wrem">
-<AccountBalanceRoundedIcon sx={{ fontSize: 18,color:"white" }} />
-
+<h4 className="font-rs">{formatINR(messBill.used)}</h4>
 </div>
-<p className="mt-1 mb-0 font-semibold leading-tight text-xs">Left</p>
 </div>
-<h4 className="font-rs" style={{ fontSize: '1.05rem', color: '#059669' }}>{formatINR(messBill.left)}</h4>
-
+<div className="flex-none w-1/4 max-w-full px-1 mt-0 koiv">
+<div className="mess-stat-tile">
+<div className="flex mb-1 wrapping" style={{ alignItems: 'center' }}>
+<div className="flex items-center justify-center mr-2 text-center rounded wrem kpi-chip-emerald">
+<AccountBalanceRoundedIcon sx={{ fontSize: 16 }} />
 </div>
-<div className="flex-none w-1/4 max-w-full py-3 pl-2 pr-2 mt-0 koiv">
-<div className="flex mb-1 wrapping ">
-<div className="flex items-center justify-center mr-2 text-center bg-center rounded fill-current shadow-soft-2xl bg-gradient-to-tl from-red-600 to-rose-400 text-neutral-900 wrem">
-<PriceChangeRoundedIcon sx={{ fontSize: 18,color:"white" }} />
-
+<p className="mb-0 font-semibold leading-tight text-xs" style={{ color: '#64748b' }}>Left</p>
 </div>
-<p className="mt-1 mb-0 font-semibold leading-tight text-xs">Total</p>
+<h4 className="font-rs" style={{ color: '#059669' }}>{formatINR(messBill.left)}</h4>
 </div>
-<h4 className="font-rs" style={{ fontSize: '1.05rem' }}>{formatINR(messBill.total)}</h4>
-
+</div>
+<div className="flex-none w-1/4 max-w-full px-1 mt-0 koiv">
+<div className="mess-stat-tile">
+<div className="flex mb-1 wrapping" style={{ alignItems: 'center' }}>
+<div className="flex items-center justify-center mr-2 text-center rounded wrem kpi-chip-danger">
+<PriceChangeRoundedIcon sx={{ fontSize: 16 }} />
+</div>
+<p className="mb-0 font-semibold leading-tight text-xs" style={{ color: '#64748b' }}>Total</p>
+</div>
+<h4 className="font-rs">{formatINR(messBill.total)}</h4>
+</div>
 </div>
 </div>
 </div>
@@ -562,9 +602,9 @@ Next
 </div>
 <div className="w-full max-w-full px-3 mt-0 lg:flex-none chewta">
 <div className="border-black/12.5 shadow-soft-xl relative z-20 flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border bdrbl">
-<div className="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0">
-<h4>Announcements</h4>
-
+<div className="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid bg-white p-6 pb-0 ann-header-bar">
+<h4 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800 }}>Hostel Notices</h4>
+<span className="ann-count-pill">{announcements.length} {announcements.length === 1 ? 'Notice' : 'Notices'}</span>
 </div>
 <div className="flex-auto p-4 thisisannounces">
 <div>

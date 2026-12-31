@@ -1,6 +1,16 @@
 import React, { useEffect, useContext, useState } from 'react';
 import { Link, useNavigate } from "react-router-dom";
 import noteContext from '../context/noteContext';
+import campusBg from './static/cit-plantation.jpg';
+import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
+import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
+
+const TAGLINES = [
+  'Amarkantak Boys Hostel · Smart Digital Campus',
+  'QR-Verified Gate Passes & Out / In Tracking',
+  'AI Face Attendance & Interactive Calendar',
+  'Live Mess Ledger & Instant Warden Notices'
+];
 
 export const Signup = () => {
   const { state, dispatch } = useContext(noteContext);
@@ -11,7 +21,16 @@ export const Signup = () => {
   const [name_input, setname_input] = useState("");
   const [password_input, setpassword_input] = useState("");
   const [mobile_input, setmobile_input] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [taglineIdx, setTaglineIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTaglineIdx((prev) => (prev + 1) % TAGLINES.length);
+    }, 3800);
+    return () => clearInterval(timer);
+  }, []);
 
   const navigate = useNavigate();
 
@@ -52,7 +71,7 @@ export const Signup = () => {
       }
     } catch (err) {
       setalertstate('danger');
-      setalertText("Cannot connect to backend server (port 5000).");
+      setalertText("Cannot connect to backend server. Please try again.");
       setalertdisplay("");
     } finally {
       setLoading(false);
@@ -60,16 +79,33 @@ export const Signup = () => {
   };
 
   return (
-    <div className="auth-page auth-page-student">
-      <div className="auth-container">
-        <div className="auth-brand">
-          <div className="auth-brand-icon">H</div>
-          <span>Amarkantak Boys Hostel</span>
-        </div>
+    <div className="auth-page auth-page-campus-bg">
+      <div
+        className="auth-bg-motion"
+        style={{ backgroundImage: `url(${campusBg})` }}
+        aria-hidden="true"
+      />
 
-        <div className="auth-card">
+      <div className="auth-corner-brand">
+        <div className="auth-monogram">ABH</div>
+        <div className="auth-centered-brand-text">
+          <span className="auth-corner-name">Amarkantak Boys Hostel</span>
+          <span className="auth-corner-inst">CIT Campus</span>
+        </div>
+      </div>
+
+      <div className="auth-container">
+        <div className="auth-card auth-card-glass">
+          <div className="auth-card-brand-inline auth-card-brand-mobile-only">
+            <div className="auth-monogram">ABH</div>
+            <div className="auth-centered-brand-text">
+              <span className="auth-centered-name">Amarkantak Boys Hostel</span>
+              <span className="auth-centered-inst">Chhattisgarh Institute of Technology</span>
+            </div>
+          </div>
+
           <div className="auth-card-header">
-            <h1>Create your account</h1>
+            <h1>Create account</h1>
             <p>Register as a hostel student to get started</p>
           </div>
 
@@ -102,7 +138,7 @@ export const Signup = () => {
                 type="email"
                 name="email"
                 id="email"
-                placeholder="Enter your email"
+                placeholder="name@example.com"
                 value={email_input}
                 onChange={(e) => setemail_input(e.target.value)}
                 required
@@ -115,7 +151,7 @@ export const Signup = () => {
                 type="tel"
                 name="mobile"
                 id="mobile"
-                placeholder="Enter your mobile number"
+                placeholder="10-digit mobile number"
                 value={mobile_input}
                 onChange={(e) => setmobile_input(e.target.value)}
                 minLength={10}
@@ -126,16 +162,26 @@ export const Signup = () => {
 
             <div className="auth-field">
               <label htmlFor="password">Password</label>
-              <input
-                type="password"
-                name="password"
-                id="password"
-                placeholder="Minimum 5 characters"
-                value={password_input}
-                onChange={(e) => setpassword_input(e.target.value)}
-                minLength={5}
-                required
-              />
+              <div className="auth-input-wrap">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  id="password"
+                  placeholder="Minimum 5 characters"
+                  value={password_input}
+                  onChange={(e) => setpassword_input(e.target.value)}
+                  minLength={5}
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-pw-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <VisibilityOffRoundedIcon fontSize="small" /> : <VisibilityRoundedIcon fontSize="small" />}
+                </button>
+              </div>
             </div>
 
             <button type="submit" id="signup_submit" className="auth-btn" disabled={loading}>
@@ -144,11 +190,18 @@ export const Signup = () => {
 
             <div className="auth-links">
               <p>
-                Already have an account? <Link to="/signin">Sign in</Link>
+                Already registered? <Link to="/signin">Sign in</Link>
               </p>
             </div>
           </form>
         </div>
+      </div>
+
+      <div className="auth-tagline-bar" aria-live="polite">
+        <span className="auth-tagline-dot" />
+        <span key={taglineIdx} className="auth-tagline-text">
+          {TAGLINES[taglineIdx]}
+        </span>
       </div>
     </div>
   );
